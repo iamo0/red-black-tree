@@ -229,4 +229,34 @@ describe('RedBlackTree', () => {
       expect(tree.find(10)).toBeNull();
     });
   });
+
+  describe('пункт 2.6.4: has — boolean-обёртка над find', () => {
+    it('возвращает true для существующих и false для отсутствующих значений', () => {
+      // дерево:
+      //            10
+      //           /  \
+      //          5    15
+      //         / \
+      //        2   7
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = new RBTreeNode(5, 'black');
+      tree.root!.right = new RBTreeNode(15, 'black');
+      tree.root!.left!.left = new RBTreeNode(2, 'red');
+      tree.root!.left!.right = new RBTreeNode(7, 'red');
+
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(2)).toBe(true);
+      expect(tree.has(7)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+
+      expect(tree.has(6)).toBe(false);
+      expect(tree.has(99)).toBe(false);
+      expect(tree.has(0)).toBe(false);
+
+      // на пустом дереве
+      const empty = new RedBlackTree<number>();
+      expect(empty.has(1)).toBe(false);
+    });
+  });
 });

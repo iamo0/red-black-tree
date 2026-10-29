@@ -86,6 +86,15 @@ export class RedBlackTree<T> {
     return isFound ? trace.slice(-1)[0] : null;
   }
 
+  has(value: T) {
+    let has = false;
+    this.inOrder((node) => {
+      has = this.comparator(node.value, value) === 0;
+      return !has;
+    });
+    return has;
+  }
+
   inOrder(callback: VisitorCallback<T>) {
     return RedBlackTree.inorder<T>(this.root, callback);
   }
