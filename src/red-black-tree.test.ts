@@ -1,22 +1,19 @@
 import { describe, it, expect } from 'bun:test';
-import { RedBlackTree } from './red-black-tree';
+import { RedBlackTree, RBTreeNode } from './red-black-tree';
 
 describe('RedBlackTree', () => {
   describe('пункт 0.1: экспорт RBTreeNode', () => {
-    it('RBTreeNode экспортируется как класс и конструируется с (value, color, left, right)', async () => {
-      const mod: any = await import('./red-black-tree');
-      expect(typeof mod.RBTreeNode).toBe('function');
-
-      const left = new mod.RBTreeNode(2, 'black');
-      const right = new mod.RBTreeNode(8, 'black');
-      const node = new mod.RBTreeNode(5, 'red', left, right);
+    it('RBTreeNode экспортируется как класс и конструируется с (value, color, left, right)', () => {
+      const left = new RBTreeNode(2, 'black');
+      const right = new RBTreeNode(8, 'black');
+      const node = new RBTreeNode(5, 'red', left, right);
 
       expect(node.value).toBe(5);
       expect(node.color).toBe('red');
       expect(node.left).toBe(left);
       expect(node.right).toBe(right);
 
-      const leaf = new mod.RBTreeNode(1, 'black');
+      const leaf = new RBTreeNode(1, 'black');
       expect(leaf.left).toBeNull();
       expect(leaf.right).toBeNull();
     });
@@ -112,6 +109,70 @@ describe('RedBlackTree', () => {
       });
 
       expect(seen).toEqual([2, 5]);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('пункт 2.3: bfs — обход в ширину (по уровням)', () => {
+    it('вызывает колбэк по уровням, слева направо, для дерева с неравноглубокими ветвями; возвращает true', () => {
+      // дерево:
+      //            10
+      //           /  \
+      //          5    15
+      //         / \     \
+      //        2   7     20
+      //       /          /
+      //      1          17
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = new RBTreeNode(5, 'black');
+      tree.root!.right = new RBTreeNode(15, 'black');
+      tree.root!.left!.left = new RBTreeNode(2, 'red');
+      tree.root!.left!.right = new RBTreeNode(7, 'red');
+      tree.root!.right!.right = new RBTreeNode(20, 'red');
+      tree.root!.left!.left!.left = new RBTreeNode(1, 'black');
+      tree.root!.right!.right!.left = new RBTreeNode(17, 'black');
+
+      const seen: number[] = [];
+      const result = tree.bfs((node) => {
+        seen.push(node.value);
+        return true;
+      });
+
+      expect(seen).toEqual([10, 5, 15, 2, 7, 20, 1, 17]);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('пункт 2.4: bfs поддерживает ранний выход', () => {
+    it('возврат false из колбэка останавливает обход и bfs возвращает false', () => {
+      // дерево:
+      //            10
+      //           /  \
+      //          5    15
+      //         / \     \
+      //        2   7     20
+      //       /          /
+      //      1          17
+      // BFS без остановки: [10, 5, 15, 2, 7, 20, 1, 17]
+      // Остановка на 7 → [10, 5, 15, 2, 7], return false
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = new RBTreeNode(5, 'black');
+      tree.root!.right = new RBTreeNode(15, 'black');
+      tree.root!.left!.left = new RBTreeNode(2, 'red');
+      tree.root!.left!.right = new RBTreeNode(7, 'red');
+      tree.root!.right!.right = new RBTreeNode(20, 'red');
+      tree.root!.left!.left!.left = new RBTreeNode(1, 'black');
+      tree.root!.right!.right!.left = new RBTreeNode(17, 'black');
+
+      const seen: number[] = [];
+      const result = tree.bfs((node) => {
+        seen.push(node.value);
+        return node.value !== 7;
+      });
+
+      expect(seen).toEqual([10, 5, 15, 2, 7]);
       expect(result).toBe(false);
     });
   });

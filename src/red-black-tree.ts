@@ -1,5 +1,15 @@
 type RBTreeNodeColor = "black" | "red";
 
+//         10
+//
+//   5            15
+//
+// 3   7       12      18
+//           11          22
+
+// 10 5 15 3 7 12 18 11 22
+
+
 export class RBTreeNode<T> {
   value: T
   color: RBTreeNodeColor
@@ -18,7 +28,7 @@ interface RBComparatorFunction<T> {
   (a: T, b: T): number
 }
 
-interface InorderCallback<T> {
+interface VisitorCallback<T> {
   (node: RBTreeNode<T>): boolean
 }
 
@@ -48,11 +58,20 @@ export class RedBlackTree<T> {
   root: RBTreeNode<T> | null
   comparator: RBComparatorFunction<T>
 
-  static inorder<P>(node: RBTreeNode<P> | null, callback: InorderCallback<P>):boolean {
+  static inorder<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>):boolean {
     if (node === null) return true;
     if (!RedBlackTree.inorder(node.left, callback)) return false;
     if (!callback(node)) return false;
     return RedBlackTree.inorder(node.right, callback);
+  }
+
+  static bfs<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>, queue: RBTreeNode<P>[] = []):boolean {
+    if (node === null) return true;
+    if (!callback(node)) return false;
+    if (node.left !== null) queue.push(node.left);
+    if (node.right !== null) queue.push(node.right);
+    if (queue.length === 0) return true;
+    return RedBlackTree.bfs(queue.shift()!, callback, queue);
   }
 
   constructor(cmp: RBComparatorFunction<T> = DEFAULT_COMPARATOR) {
@@ -66,7 +85,11 @@ export class RedBlackTree<T> {
     }
   }
 
-  inOrder(callback: InorderCallback<T>) {
-    return RedBlackTree.inorder<T>(this.root, callback)
+  inOrder(callback: VisitorCallback<T>) {
+    return RedBlackTree.inorder<T>(this.root, callback);
+  }
+
+  bfs(callback: VisitorCallback<T>) {
+    return RedBlackTree.bfs(this.root, callback);
   }
 }
