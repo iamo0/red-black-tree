@@ -1,6 +1,6 @@
 type RBTreeNodeColor = "black" | "red";
 
-class RBTreeNode<T> {
+export class RBTreeNode<T> {
   value: T
   color: RBTreeNodeColor
   left: RBTreeNode<T> | null
@@ -67,6 +67,6 @@ export class RedBlackTree<T> {
   }
 
   inOrder(callback: InorderCallback<T>) {
-    RedBlackTree.inorder<T>(this.root, callback)
+    return RedBlackTree.inorder<T>(this.root, callback)
   }
 }

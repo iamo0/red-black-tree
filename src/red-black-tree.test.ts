@@ -2,6 +2,26 @@ import { describe, it, expect } from 'bun:test';
 import { RedBlackTree } from './red-black-tree';
 
 describe('RedBlackTree', () => {
+  describe('пункт 0.1: экспорт RBTreeNode', () => {
+    it('RBTreeNode экспортируется как класс и конструируется с (value, color, left, right)', async () => {
+      const mod: any = await import('./red-black-tree');
+      expect(typeof mod.RBTreeNode).toBe('function');
+
+      const left = new mod.RBTreeNode(2, 'black');
+      const right = new mod.RBTreeNode(8, 'black');
+      const node = new mod.RBTreeNode(5, 'red', left, right);
+
+      expect(node.value).toBe(5);
+      expect(node.color).toBe('red');
+      expect(node.left).toBe(left);
+      expect(node.right).toBe(right);
+
+      const leaf = new mod.RBTreeNode(1, 'black');
+      expect(leaf.left).toBeNull();
+      expect(leaf.right).toBeNull();
+    });
+  });
+
   describe('пункт 1.1: создание пустого дерева', () => {
     it('новое дерево имеет root = null', () => {
       const tree = new RedBlackTree<number>();
@@ -43,7 +63,7 @@ describe('RedBlackTree', () => {
   });
 
   describe('пункт 2.1: inOrder — левый → узел → правый', () => {
-    it('вызывает колбэк для каждого узла в возрастающем порядке, колбэк возвращает boolean', () => {
+    it('вызывает колбэк для каждого узла в возрастающем порядке и возвращает true', () => {
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = { value: 5, color: 'red', left: null, right: null };
@@ -52,17 +72,32 @@ describe('RedBlackTree', () => {
       tree.root!.left!.right = { value: 7, color: 'black', left: null, right: null };
 
       const seen: number[] = [];
-      tree.inOrder((node) => {
+      const result = tree.inOrder((node) => {
         seen.push(node.value);
         return true;
       });
 
       expect(seen).toEqual([2, 5, 7, 10, 15]);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('пункт 2.1+: inOrder на пустом дереве', () => {
+    it('колбэк не вызывается, возвращает true', () => {
+      const tree = new RedBlackTree<number>();
+      let calls = 0;
+      const result = tree.inOrder(() => {
+        calls++;
+        return true;
+      });
+
+      expect(calls).toBe(0);
+      expect(result).toBe(true);
     });
   });
 
   describe('пункт 2.2: inOrder поддерживает ранний выход', () => {
-    it('возврат false из колбэка останавливает обход', () => {
+    it('возврат false из колбэка останавливает обход и inOrder возвращает false', () => {
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = { value: 5, color: 'red', left: null, right: null };
@@ -71,12 +106,13 @@ describe('RedBlackTree', () => {
       tree.root!.left!.right = { value: 7, color: 'black', left: null, right: null };
 
       const seen: number[] = [];
-      tree.inOrder((node) => {
+      const result = tree.inOrder((node) => {
         seen.push(node.value);
         return node.value !== 5;
       });
 
       expect(seen).toEqual([2, 5]);
+      expect(result).toBe(false);
     });
   });
 });
