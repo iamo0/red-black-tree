@@ -176,4 +176,57 @@ describe('RedBlackTree', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('пункт 2.6.1: find — существующий узел', () => {
+    it('возвращает узел с искомым значением на ручном дереве', () => {
+      // дерево:
+      //            10
+      //           /  \
+      //          5    15
+      //         / \
+      //        2   7
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = new RBTreeNode(5, 'black');
+      tree.root!.right = new RBTreeNode(15, 'black');
+      tree.root!.left!.left = new RBTreeNode(2, 'red');
+      tree.root!.left!.right = new RBTreeNode(7, 'red');
+
+      const foundLeft = tree.find(7);
+      expect(foundLeft).not.toBeNull();
+      expect(foundLeft!.value).toBe(7);
+
+      const foundRoot = tree.find(10);
+      expect(foundRoot).not.toBeNull();
+      expect(foundRoot).toBe(tree.root);
+    });
+  });
+
+  describe('пункт 2.6.2: find — отсутствующее значение', () => {
+    it('возвращает null для значений, которых нет в дереве', () => {
+      // дерево:
+      //            10
+      //           /  \
+      //          5    15
+      //         / \
+      //        2   7
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = new RBTreeNode(5, 'black');
+      tree.root!.right = new RBTreeNode(15, 'black');
+      tree.root!.left!.left = new RBTreeNode(2, 'red');
+      tree.root!.left!.right = new RBTreeNode(7, 'red');
+
+      expect(tree.find(6)).toBeNull();
+      expect(tree.find(99)).toBeNull();
+      expect(tree.find(0)).toBeNull();
+    });
+  });
+
+  describe('пункт 2.6.3: find на пустом дереве', () => {
+    it('возвращает null, колбэк не вызывается (charakterization / regression guard)', () => {
+      const tree = new RedBlackTree<number>();
+      expect(tree.find(10)).toBeNull();
+    });
+  });
 });

@@ -1,15 +1,5 @@
 type RBTreeNodeColor = "black" | "red";
 
-//         10
-//
-//   5            15
-//
-// 3   7       12      18
-//           11          22
-
-// 10 5 15 3 7 12 18 11 22
-
-
 export class RBTreeNode<T> {
   value: T
   color: RBTreeNodeColor
@@ -75,14 +65,25 @@ export class RedBlackTree<T> {
   }
 
   constructor(cmp: RBComparatorFunction<T> = DEFAULT_COMPARATOR) {
-    this.root = null
-    this.comparator = cmp
+    this.root = null;
+    this.comparator = cmp;
   }
 
   insert(value: T) {
     if (this.root === null) {
       this.root = new RBTreeNode(value, "black");
     }
+  }
+
+  find(value: T) {
+    const trace:RBTreeNode<T>[] = [];
+    let isFound = false;
+    this.inOrder((node) => {
+      trace.push(node);
+      isFound = this.comparator(node.value, value) === 0;
+      return !isFound;
+    });
+    return isFound ? trace.slice(-1)[0] : null;
   }
 
   inOrder(callback: VisitorCallback<T>) {
