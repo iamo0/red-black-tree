@@ -41,4 +41,42 @@ describe('RedBlackTree', () => {
       expect(tree.root!.color).toBe('black');
     });
   });
+
+  describe('пункт 2.1: inOrder — левый → узел → правый', () => {
+    it('вызывает колбэк для каждого узла в возрастающем порядке, колбэк возвращает boolean', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = { value: 5, color: 'red', left: null, right: null };
+      tree.root!.right = { value: 15, color: 'red', left: null, right: null };
+      tree.root!.left!.left = { value: 2, color: 'black', left: null, right: null };
+      tree.root!.left!.right = { value: 7, color: 'black', left: null, right: null };
+
+      const seen: number[] = [];
+      tree.inOrder((node) => {
+        seen.push(node.value);
+        return true;
+      });
+
+      expect(seen).toEqual([2, 5, 7, 10, 15]);
+    });
+  });
+
+  describe('пункт 2.2: inOrder поддерживает ранний выход', () => {
+    it('возврат false из колбэка останавливает обход', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.root!.left = { value: 5, color: 'red', left: null, right: null };
+      tree.root!.right = { value: 15, color: 'red', left: null, right: null };
+      tree.root!.left!.left = { value: 2, color: 'black', left: null, right: null };
+      tree.root!.left!.right = { value: 7, color: 'black', left: null, right: null };
+
+      const seen: number[] = [];
+      tree.inOrder((node) => {
+        seen.push(node.value);
+        return node.value !== 5;
+      });
+
+      expect(seen).toEqual([2, 5]);
+    });
+  });
 });

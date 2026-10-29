@@ -18,6 +18,10 @@ interface RBComparatorFunction<T> {
   (a: T, b: T): number
 }
 
+interface InorderCallback<T> {
+  (node: RBTreeNode<T>): boolean
+}
+
 const DEFAULT_COMPARABLE_TYPES = ["number", "string", "bigint", "boolean"];
 
 function DEFAULT_COMPARATOR<T>(a: T, b: T) {
@@ -44,6 +48,13 @@ export class RedBlackTree<T> {
   root: RBTreeNode<T> | null
   comparator: RBComparatorFunction<T>
 
+  static inorder<P>(node: RBTreeNode<P> | null, callback: InorderCallback<P>):boolean {
+    if (node === null) return true;
+    if (!RedBlackTree.inorder(node.left, callback)) return false;
+    if (!callback(node)) return false;
+    return RedBlackTree.inorder(node.right, callback);
+  }
+
   constructor(cmp: RBComparatorFunction<T> = DEFAULT_COMPARATOR) {
     this.root = null
     this.comparator = cmp
@@ -53,5 +64,9 @@ export class RedBlackTree<T> {
     if (this.root === null) {
       this.root = new RBTreeNode(value, "black");
     }
+  }
+
+  inOrder(callback: InorderCallback<T>) {
+    RedBlackTree.inorder<T>(this.root, callback)
   }
 }
