@@ -531,4 +531,15 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([5, 10, 15, 20, 21]);
     });
   });
+
+  describe('пункт 5.1: корень чёрный после любой вставки', () => {
+    it('после каждой из последовательных вставок 1..7 (включая смены корня поворотом) root.color === "black"', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [1, 2, 3, 4, 5, 6, 7]) {
+        tree.insert(v);
+        expect(tree.root).not.toBeNull();
+        expect(tree.root!.color).toBe('black');
+      }
+    });
+  });
 });
