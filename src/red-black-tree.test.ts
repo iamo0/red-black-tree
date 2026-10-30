@@ -429,4 +429,106 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([0, 1, 5, 10, 15]);
     });
   });
+
+  describe('пункт 4.4: зеркальные случаи (дядя справа / зигзаг вправо / линия вправо)', () => {
+    it('зеркало case 1: дядя красный слева — insert(17) в [10, 15, 5]', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(15);
+      tree.insert(5);
+      tree.insert(17);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('black');
+
+      expect(tree.root!.right!.right).not.toBeNull();
+      expect(tree.root!.right!.right!.value).toBe(17);
+      expect(tree.root!.right!.right!.color).toBe('red');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 15, 17]);
+    });
+
+    it('зеркало case 2: зигзаг вправо — insert(17) в [10, 5, 15, 20]', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(20);
+      tree.insert(17);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(17);
+      expect(tree.root!.right!.color).toBe('black');
+
+      expect(tree.root!.right!.left).not.toBeNull();
+      expect(tree.root!.right!.left!.value).toBe(15);
+      expect(tree.root!.right!.left!.color).toBe('red');
+
+      expect(tree.root!.right!.right).not.toBeNull();
+      expect(tree.root!.right!.right!.value).toBe(20);
+      expect(tree.root!.right!.right!.color).toBe('red');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 15, 17, 20]);
+    });
+
+    it('зеркало case 3: линия вправо — insert(21) в [10, 5, 15, 20]', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(20);
+      tree.insert(21);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(20);
+      expect(tree.root!.right!.color).toBe('black');
+
+      expect(tree.root!.right!.left).not.toBeNull();
+      expect(tree.root!.right!.left!.value).toBe(15);
+      expect(tree.root!.right!.left!.color).toBe('red');
+
+      expect(tree.root!.right!.right).not.toBeNull();
+      expect(tree.root!.right!.right!.value).toBe(21);
+      expect(tree.root!.right!.right!.color).toBe('red');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 15, 20, 21]);
+    });
+  });
 });
