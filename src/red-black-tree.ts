@@ -48,14 +48,14 @@ export class RedBlackTree<T> {
   root: RBTreeNode<T> | null
   comparator: RBComparatorFunction<T>
 
-  static inorder<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>):boolean {
+  static inorder<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>): boolean {
     if (node === null) return true;
     if (!RedBlackTree.inorder(node.left, callback)) return false;
     if (!callback(node)) return false;
     return RedBlackTree.inorder(node.right, callback);
   }
 
-  static bfs<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>, queue: RBTreeNode<P>[] = []):boolean {
+  static bfs<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>, queue: RBTreeNode<P>[] = []): boolean {
     if (node === null) return true;
     if (!callback(node)) return false;
     if (node.left !== null) queue.push(node.left);
@@ -69,7 +69,44 @@ export class RedBlackTree<T> {
     this.comparator = cmp;
   }
 
-  insert(value: T, node:RBTreeNode<T> | null = this.root) {
+  #insertFixup(node: RBTreeNode<T>, trace: RBTreeNode<T>[]) {
+    if (this.root !== null) {
+      this.root.color = "black";
+    }
+
+    if (node.color !== "red") {
+      return;
+    }
+
+    if (trace.length < 2) {
+      return;
+    }
+
+    const parent = trace[trace.length - 1]!;
+    const grandparent = trace[trace.length - 2]!;
+
+    if (parent.color !== "red") {
+      return;
+    }
+
+    const isLeft = parent === grandparent.left;
+    const uncle = isLeft ? grandparent.right : grandparent.left;
+
+    if (uncle === null) {
+      return;
+    }
+
+    // case 1: дядя красный
+    if (uncle.color === "red") {
+      parent.color = "black";
+      uncle.color = "black";
+      grandparent.color = "red";
+    }
+
+    this.#insertFixup(grandparent, trace.slice(0, -2));
+  }
+
+  insert(value: T, node: RBTreeNode<T> | null = this.root, trace: RBTreeNode<T>[] = []) {
     if (node === null) {
       this.root = new RBTreeNode(value, "black");
       return;
@@ -86,19 +123,21 @@ export class RedBlackTree<T> {
 
     if (insertLeft && node.left === null) {
       node.left = nodeToInsert;
+      this.#insertFixup(node, [...trace, node]);
       return;
     }
 
     if (!insertLeft && node.right === null) {
       node.right = nodeToInsert;
+      this.#insertFixup(node, [...trace, node]);
       return;
     }
 
-    this.insert(value, insertLeft ? node.left : node.right);
+    this.insert(value, insertLeft ? node.left : node.right, [...trace, node]);
   }
 
   find(value: T) {
-    const trace:RBTreeNode<T>[] = [];
+    const trace: RBTreeNode<T>[] = [];
     let isFound = false;
     this.inOrder((node) => {
       trace.push(node);

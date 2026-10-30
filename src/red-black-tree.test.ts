@@ -306,9 +306,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 3.5: кастомный компаратор используется при вставке и поиске', () => {
     it('обратный компаратор меняет направление вставки и работает для find/has', () => {
-      // Обратный компаратор: comparator(a, b) = b - a.
-      // В обычном смысле 15 > 10 > 5, но по обратному компаратору 15 «меньше» 10,
-      // а 5 «больше» 10. Поэтому 15 идёт влево, 5 — вправо от 10.
       const reverse = (a: number, b: number) => b - a;
       const tree = new RedBlackTree<number>(reverse);
 
@@ -316,14 +313,12 @@ describe('RedBlackTree', () => {
       tree.insert(5);
       tree.insert(15);
 
-      // Направление вставки определил кастомный компаратор:
       expect(tree.root!.value).toBe(10);
       expect(tree.root!.left).not.toBeNull();
       expect(tree.root!.left!.value).toBe(15);
       expect(tree.root!.right).not.toBeNull();
       expect(tree.root!.right!.value).toBe(5);
 
-      // find/has тоже уважают компаратор:
       expect(tree.find(5)).not.toBeNull();
       expect(tree.find(5)!.value).toBe(5);
       expect(tree.find(10)).not.toBeNull();
@@ -335,6 +330,37 @@ describe('RedBlackTree', () => {
 
       expect(tree.find(7)).toBeNull();
       expect(tree.has(7)).toBe(false);
+    });
+  });
+
+  describe('пункт 4.1: дядя красный — перекраска (case 1)', () => {
+    it('после вставки 10, 5, 15, 3 перекрашиваются 5, 15 и корень 10', () => {
+      // Дерево до фикса: 10(B) ← 5(R) ← 3(R), 10(B) → 15(R).
+      // При вставке 3: родитель 5 — красный, дядя 15 — красный → case 1:
+      //   5 → black, 15 → black, 10 → red (grand), z = 10.
+      // На следующей итерации у 10 нет родителя → цикл выходит.
+      // В конце root.color = black: 10 снова чёрный.
+      // Case 1 НЕ выполняет поворотов — позиции не меняются.
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(3);
+
+      // Структура: как в 3.1 (case 1 не вращает)
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(3);
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+
+      // Цвета после case 1
+      expect(tree.root!.color).toBe('black');              // grand, затем root → black
+      expect(tree.root!.left!.color).toBe('black');        // parent: был red → black
+      expect(tree.root!.right!.color).toBe('black');       // uncle: был red → black
+      expect(tree.root!.left!.left!.color).toBe('red');    // новый узел остался red
     });
   });
 });
