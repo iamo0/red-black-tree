@@ -115,14 +115,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 2.3: bfs — обход в ширину (по уровням)', () => {
     it('вызывает колбэк по уровням, слева направо, для дерева с неравноглубокими ветвями; возвращает true', () => {
-      // дерево:
-      //            10
-      //           /  \
-      //          5    15
-      //         / \     \
-      //        2   7     20
-      //       /          /
-      //      1          17
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -146,16 +138,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 2.4: bfs поддерживает ранний выход', () => {
     it('возврат false из колбэка останавливает обход и bfs возвращает false', () => {
-      // дерево:
-      //            10
-      //           /  \
-      //          5    15
-      //         / \     \
-      //        2   7     20
-      //       /          /
-      //      1          17
-      // BFS без остановки: [10, 5, 15, 2, 7, 20, 1, 17]
-      // Остановка на 7 → [10, 5, 15, 2, 7], return false
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -179,12 +161,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 2.6.1: find — существующий узел', () => {
     it('возвращает узел с искомым значением на ручном дереве', () => {
-      // дерево:
-      //            10
-      //           /  \
-      //          5    15
-      //         / \
-      //        2   7
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -204,12 +180,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 2.6.2: find — отсутствующее значение', () => {
     it('возвращает null для значений, которых нет в дереве', () => {
-      // дерево:
-      //            10
-      //           /  \
-      //          5    15
-      //         / \
-      //        2   7
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -224,7 +194,7 @@ describe('RedBlackTree', () => {
   });
 
   describe('пункт 2.6.3: find на пустом дереве', () => {
-    it('возвращает null, колбэк не вызывается (charakterization / regression guard)', () => {
+    it('возвращает null (characterization / regression guard)', () => {
       const tree = new RedBlackTree<number>();
       expect(tree.find(10)).toBeNull();
     });
@@ -232,12 +202,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 2.6.4: has — boolean-обёртка над find', () => {
     it('возвращает true для существующих и false для отсутствующих значений', () => {
-      // дерево:
-      //            10
-      //           /  \
-      //          5    15
-      //         / \
-      //        2   7
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -254,9 +218,47 @@ describe('RedBlackTree', () => {
       expect(tree.has(99)).toBe(false);
       expect(tree.has(0)).toBe(false);
 
-      // на пустом дереве
       const empty = new RedBlackTree<number>();
       expect(empty.has(1)).toBe(false);
+    });
+  });
+
+  describe('пункт 3.1: вставка меньшего идёт влево', () => {
+    it('после вставки 10, 5, 15, 3 — структура 10 ← 5 ← 3 и 10 → 15', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(3);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(3);
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+    });
+  });
+
+  describe('пункт 3.2: вставка большего идёт вправо', () => {
+    it('после вставки 10, 15, 5, 20 — структура 10 → 15 → 20 и 10 ← 5', () => {
+      // Зеркально 3.1: вставка 20 — родитель 15 красный, дядя 5 красный → case 1
+      // (перекраска без поворотов). Позиции не меняются — тест проверяет
+      // именно BST-позицию «вглубь вправо», не завися от поворотов.
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(15);
+      tree.insert(5);
+      tree.insert(20);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.right).not.toBeNull();
+      expect(tree.root!.right!.right!.value).toBe(20);
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
     });
   });
 });

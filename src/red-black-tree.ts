@@ -69,10 +69,26 @@ export class RedBlackTree<T> {
     this.comparator = cmp;
   }
 
-  insert(value: T) {
-    if (this.root === null) {
+  insert(value: T, node:RBTreeNode<T> | null = this.root) {
+    if (node === null) {
       this.root = new RBTreeNode(value, "black");
+      return;
     }
+
+    const nodeToInsert = new RBTreeNode(value, "red");
+    const insertLeft = this.comparator(value, node.value) < 0;
+
+    if (insertLeft && node.left === null) {
+      node.left = nodeToInsert;
+      return;
+    }
+
+    if (!insertLeft && node.right === null) {
+      node.right = nodeToInsert;
+      return;
+    }
+
+    this.insert(value, insertLeft ? node.left : node.right);
   }
 
   find(value: T) {
