@@ -597,4 +597,55 @@ describe('RedBlackTree', () => {
       expect(redCount).toBeGreaterThan(0);
     });
   });
+
+  describe('пункт 5.3: чёрная высота одинакова для всех путей (null считается чёрным — п.5.4)', () => {
+    function blackHeight(node: RBTreeNode<number> | null): number {
+      if (node === null) return 1;
+      const lh = blackHeight(node.left);
+      if (lh < 0) return -1;
+      const rh = blackHeight(node.right);
+      if (rh < 0) return -1;
+      if (lh !== rh) return -1;
+      return lh + (node.color === 'black' ? 1 : 0);
+    }
+
+    function isConsistent(tree: RedBlackTree<number>): boolean {
+      return blackHeight(tree.root) >= 0;
+    }
+
+    it('helper sanity (п.5.4): одиночный чёрный корень [10] даёт bh = 2 (10 + null)', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      expect(blackHeight(tree.root)).toBe(2);
+    });
+
+    it('helper sanity: пустое дерево даёт bh = 1 (только null)', () => {
+      const tree = new RedBlackTree<number>();
+      expect(blackHeight(tree.root)).toBe(1);
+    });
+
+    it('после каждой вставки 1..10 чёрная высота всех путей одинакова', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        tree.insert(v);
+        expect(isConsistent(tree)).toBe(true);
+      }
+    });
+
+    it('после каждой вставки 10..1 чёрная высота всех путей одинакова', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
+        tree.insert(v);
+        expect(isConsistent(tree)).toBe(true);
+      }
+    });
+
+    it('после каждой вставки в смешанной последовательности чёрная высота одинакова', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20]) {
+        tree.insert(v);
+        expect(isConsistent(tree)).toBe(true);
+      }
+    });
+  });
 });
