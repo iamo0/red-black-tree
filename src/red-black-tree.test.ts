@@ -392,4 +392,41 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([1, 2, 5, 10, 15]);
     });
   });
+
+  describe('пункт 4.3: дядя чёрный, «линия» (case 3)', () => {
+    it('после вставки 10, 15, 5, 1, 0 линия разрешается поворотом вокруг grandparent и перекраской', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(15);
+      tree.insert(5);
+      tree.insert(1);
+      tree.insert(0);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(1);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(0);
+      expect(tree.root!.left!.left!.color).toBe('red');
+
+      expect(tree.root!.left!.right).not.toBeNull();
+      expect(tree.root!.left!.right!.value).toBe(5);
+      expect(tree.root!.left!.right!.color).toBe('red');
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('black');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([0, 1, 5, 10, 15]);
+    });
+  });
 });

@@ -141,8 +141,19 @@ export class RedBlackTree<T> {
       ? node === parent.left && parent === grandparent.left
       : node === parent.right && parent === grandparent.right;
 
+    // case 3: линия
+    if (isALine) {
+      const greatGrandparent = trace[trace.length - 3] ?? null;
+
+      isLeft
+        ? this.#rotateRight(grandparent, greatGrandparent)
+        : this.#rotateLeft(grandparent, greatGrandparent);
+
+      parent.color = "black";
+      grandparent.color = "red";
+    }
     // case 2: зигзаг
-    if (!isALine) {
+    else {
       isLeft
         ? this.#rotateLeft(parent, grandparent)
         : this.#rotateRight(parent, grandparent);
@@ -152,10 +163,10 @@ export class RedBlackTree<T> {
       isLeft
         ? this.#rotateRight(grandparent, greatGrandparent)
         : this.#rotateLeft(grandparent, greatGrandparent);
-    }
 
-    node.color = "black";
-    grandparent.color = "red";
+      node.color = "black";
+      grandparent.color = "red";
+    }
   }
 
   insert(value: T, node: RBTreeNode<T> | null = this.root, trace: RBTreeNode<T>[] = []) {
