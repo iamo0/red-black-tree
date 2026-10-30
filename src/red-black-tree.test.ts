@@ -542,4 +542,59 @@ describe('RedBlackTree', () => {
       }
     });
   });
+
+  describe('пункт 5.2: нет двух красных подряд', () => {
+    function redRedViolations(tree: RedBlackTree<number>): string[] {
+      const violations: string[] = [];
+      tree.inOrder((node) => {
+        if (node.color === 'red') {
+          if (node.left !== null && node.left.color === 'red') {
+            violations.push(`${node.value}(R)→${node.left.value}(R)`);
+          }
+          if (node.right !== null && node.right.color === 'red') {
+            violations.push(`${node.value}(R)→${node.right.value}(R)`);
+          }
+        }
+        return true;
+      });
+      return violations;
+    }
+
+    it('после каждой вставки в возрастающей последовательности 1..10 нет двух красных подряд', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        tree.insert(v);
+        expect(redRedViolations(tree)).toEqual([]);
+      }
+    });
+
+    it('после каждой вставки в убывающей последовательности 10..1 нет двух красных подряд', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
+        tree.insert(v);
+        expect(redRedViolations(tree)).toEqual([]);
+      }
+    });
+
+    it('после каждой вставки в смешанной последовательности нет двух красных подряд', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0]) {
+        tree.insert(v);
+        expect(redRedViolations(tree)).toEqual([]);
+      }
+    });
+
+    it('в финальном дереве есть хотя бы один красный узел (sanity: инвариант не проверяется тривиально)', () => {
+      const tree = new RedBlackTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0]) {
+        tree.insert(v);
+      }
+      let redCount = 0;
+      tree.inOrder((node) => {
+        if (node.color === 'red') redCount++;
+        return true;
+      });
+      expect(redCount).toBeGreaterThan(0);
+    });
+  });
 });
