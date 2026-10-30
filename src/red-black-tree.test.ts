@@ -243,9 +243,6 @@ describe('RedBlackTree', () => {
 
   describe('пункт 3.2: вставка большего идёт вправо', () => {
     it('после вставки 10, 15, 5, 20 — структура 10 → 15 → 20 и 10 ← 5', () => {
-      // Зеркально 3.1: вставка 20 — родитель 15 красный, дядя 5 красный → case 1
-      // (перекраска без поворотов). Позиции не меняются — тест проверяет
-      // именно BST-позицию «вглубь вправо», не завися от поворотов.
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.insert(15);
@@ -259,6 +256,39 @@ describe('RedBlackTree', () => {
       expect(tree.root!.right!.right!.value).toBe(20);
       expect(tree.root!.left).not.toBeNull();
       expect(tree.root!.left!.value).toBe(5);
+    });
+  });
+
+  describe('пункт 3.3: вставка дубликата игнорируется', () => {
+    it('повторная вставка существующего значения не меняет структуру', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(5);
+      tree.insert(10);
+      tree.insert(15);
+
+      // Структура остаётся как после 10, 5, 15
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+
+      // Дополнительных узлов нет
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      // 5 узлов в дереве: 10, 5, 15 (и их дети — null)
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 15]);
     });
   });
 });

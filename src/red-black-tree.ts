@@ -75,8 +75,14 @@ export class RedBlackTree<T> {
       return;
     }
 
+    const diff = this.comparator(value, node.value);
+
+    if (diff === 0) {
+      return;
+    }
+
+    const insertLeft = diff < 0;
     const nodeToInsert = new RBTreeNode(value, "red");
-    const insertLeft = this.comparator(value, node.value) < 0;
 
     if (insertLeft && node.left === null) {
       node.left = nodeToInsert;
