@@ -269,26 +269,72 @@ describe('RedBlackTree', () => {
       tree.insert(10);
       tree.insert(15);
 
-      // Структура остаётся как после 10, 5, 15
       expect(tree.root!.value).toBe(10);
       expect(tree.root!.left).not.toBeNull();
       expect(tree.root!.left!.value).toBe(5);
       expect(tree.root!.right).not.toBeNull();
       expect(tree.root!.right!.value).toBe(15);
 
-      // Дополнительных узлов нет
       expect(tree.root!.left!.left).toBeNull();
       expect(tree.root!.left!.right).toBeNull();
       expect(tree.root!.right!.left).toBeNull();
       expect(tree.root!.right!.right).toBeNull();
 
-      // 5 узлов в дереве: 10, 5, 15 (и их дети — null)
       const values: number[] = [];
       tree.inOrder((node) => {
         values.push(node.value);
         return true;
       });
       expect(values).toEqual([5, 10, 15]);
+    });
+  });
+
+  describe('пункт 3.4: новый вставленный узел — красный', () => {
+    it('узлы, вставленные в дерево с чёрным родителем, красные', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+
+      expect(tree.root!.color).toBe('black');
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.color).toBe('red');
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.color).toBe('red');
+    });
+  });
+
+  describe('пункт 3.5: кастомный компаратор используется при вставке и поиске', () => {
+    it('обратный компаратор меняет направление вставки и работает для find/has', () => {
+      // Обратный компаратор: comparator(a, b) = b - a.
+      // В обычном смысле 15 > 10 > 5, но по обратному компаратору 15 «меньше» 10,
+      // а 5 «больше» 10. Поэтому 15 идёт влево, 5 — вправо от 10.
+      const reverse = (a: number, b: number) => b - a;
+      const tree = new RedBlackTree<number>(reverse);
+
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+
+      // Направление вставки определил кастомный компаратор:
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(15);
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(5);
+
+      // find/has тоже уважают компаратор:
+      expect(tree.find(5)).not.toBeNull();
+      expect(tree.find(5)!.value).toBe(5);
+      expect(tree.find(10)).not.toBeNull();
+      expect(tree.find(15)).not.toBeNull();
+
+      expect(tree.has(5)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+
+      expect(tree.find(7)).toBeNull();
+      expect(tree.has(7)).toBe(false);
     });
   });
 });
