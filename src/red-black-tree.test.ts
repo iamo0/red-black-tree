@@ -335,19 +335,12 @@ describe('RedBlackTree', () => {
 
   describe('пункт 4.1: дядя красный — перекраска (case 1)', () => {
     it('после вставки 10, 5, 15, 3 перекрашиваются 5, 15 и корень 10', () => {
-      // Дерево до фикса: 10(B) ← 5(R) ← 3(R), 10(B) → 15(R).
-      // При вставке 3: родитель 5 — красный, дядя 15 — красный → case 1:
-      //   5 → black, 15 → black, 10 → red (grand), z = 10.
-      // На следующей итерации у 10 нет родителя → цикл выходит.
-      // В конце root.color = black: 10 снова чёрный.
-      // Case 1 НЕ выполняет поворотов — позиции не меняются.
       const tree = new RedBlackTree<number>();
       tree.insert(10);
       tree.insert(5);
       tree.insert(15);
       tree.insert(3);
 
-      // Структура: как в 3.1 (case 1 не вращает)
       expect(tree.root!.value).toBe(10);
       expect(tree.root!.left).not.toBeNull();
       expect(tree.root!.left!.value).toBe(5);
@@ -356,11 +349,47 @@ describe('RedBlackTree', () => {
       expect(tree.root!.right).not.toBeNull();
       expect(tree.root!.right!.value).toBe(15);
 
-      // Цвета после case 1
-      expect(tree.root!.color).toBe('black');              // grand, затем root → black
-      expect(tree.root!.left!.color).toBe('black');        // parent: был red → black
-      expect(tree.root!.right!.color).toBe('black');       // uncle: был red → black
-      expect(tree.root!.left!.left!.color).toBe('red');    // новый узел остался red
+      expect(tree.root!.color).toBe('black');
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.left!.left!.color).toBe('red');
+    });
+  });
+
+  describe('пункт 4.2: дядя чёрный, «зигзаг» (case 2)', () => {
+    it('после вставки 10, 5, 15, 1, 2 зигзаг преобразуется поворотом, затем case 3', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(1);
+      tree.insert(2);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(2);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(1);
+      expect(tree.root!.left!.left!.color).toBe('red');
+
+      expect(tree.root!.left!.right).not.toBeNull();
+      expect(tree.root!.left!.right!.value).toBe(5);
+      expect(tree.root!.left!.right!.color).toBe('red');
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('black');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([1, 2, 5, 10, 15]);
     });
   });
 });

@@ -69,6 +69,42 @@ export class RedBlackTree<T> {
     this.comparator = cmp;
   }
 
+  #rotateLeft(node: RBTreeNode<T>, parent: RBTreeNode<T> | null) {
+    if (node.right === null) {
+      return;
+    }
+
+    const R = node.right;
+    node.right = R.left;
+    R.left = node;
+
+    if (parent === null) {
+      this.root = R;
+    } else if (parent.left === node) {
+      parent.left = R;
+    } else {
+      parent.right = R;
+    }
+  }
+
+  #rotateRight(node: RBTreeNode<T>, parent: RBTreeNode<T> | null) {
+    if (node.left === null) {
+      return;
+    }
+
+    const L = node.left;
+    node.left = L.right;
+    L.right = node;
+
+    if (parent === null) {
+      this.root = L;
+    } else if (parent.left === node) {
+      parent.left = L;
+    } else {
+      parent.right = L;
+    }
+  }
+
   #insertFixup(node: RBTreeNode<T>, trace: RBTreeNode<T>[]) {
     if (this.root !== null) {
       this.root.color = "black";
@@ -92,18 +128,34 @@ export class RedBlackTree<T> {
     const isLeft = parent === grandparent.left;
     const uncle = isLeft ? grandparent.right : grandparent.left;
 
-    if (uncle === null) {
-      return;
-    }
-
     // case 1: дядя красный
-    if (uncle.color === "red") {
+    if (uncle !== null && uncle.color === "red") {
       parent.color = "black";
       uncle.color = "black";
       grandparent.color = "red";
+      this.#insertFixup(grandparent, trace.slice(0, -2));
+      return;
     }
 
-    this.#insertFixup(grandparent, trace.slice(0, -2));
+    const isALine = isLeft
+      ? node === parent.left && parent === grandparent.left
+      : node === parent.right && parent === grandparent.right;
+
+    // case 2: зигзаг
+    if (!isALine) {
+      isLeft
+        ? this.#rotateLeft(parent, grandparent)
+        : this.#rotateRight(parent, grandparent);
+
+      const greatGrandparent = trace[trace.length - 3] ?? null;
+
+      isLeft
+        ? this.#rotateRight(grandparent, greatGrandparent)
+        : this.#rotateLeft(grandparent, greatGrandparent);
+    }
+
+    node.color = "black";
+    grandparent.color = "red";
   }
 
   insert(value: T, node: RBTreeNode<T> | null = this.root, trace: RBTreeNode<T>[] = []) {
@@ -123,13 +175,13 @@ export class RedBlackTree<T> {
 
     if (insertLeft && node.left === null) {
       node.left = nodeToInsert;
-      this.#insertFixup(node, [...trace, node]);
+      this.#insertFixup(nodeToInsert, [...trace, node]);
       return;
     }
 
     if (!insertLeft && node.right === null) {
       node.right = nodeToInsert;
-      this.#insertFixup(node, [...trace, node]);
+      this.#insertFixup(nodeToInsert, [...trace, node]);
       return;
     }
 
