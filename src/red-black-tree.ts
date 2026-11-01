@@ -199,12 +199,23 @@ export class RedBlackTree<T> {
     this.insert(value, insertLeft ? node.left : node.right, [...trace, node]);
   }
 
+  #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []):[(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+    let successor = node.right;
+    trace.push(node);
+    while (successor !== null && successor.left !== null) {
+      trace.push(successor);
+      successor = successor.left;
+    }
+    return [successor, trace];
+  }
+
   delete(value: T): boolean {
     const [node, trace] = this.findBinary(value);
     if (node === null) {
       return false;
     }
 
+    // Leaf
     if (node.left === null && node.right === null) {
       if (node.color === "red") {
         const parent = trace[trace.length - 2]!;
@@ -214,6 +225,7 @@ export class RedBlackTree<T> {
       }
     }
 
+    // One child
     if (node.left === null && node.right !== null || node.right === null && node.left !== null) {
       const child = (node.left === null ? node.right : node.left)!;
 
@@ -226,6 +238,19 @@ export class RedBlackTree<T> {
 
       child.color = "black";
       return true;
+    }
+
+    // Two children
+    if (node.left !== null && node.right !== null) {
+      const [successor, trace] = this.#getSuccessor(node);
+      const successorParent = trace[trace.length - 1]!;
+
+      // Red successor
+      if (successor !== null && successor.color === "red") {
+        node.value = successor.value;
+        successorParent[successorParent.left === successor ? "left" : "right"] = successor.right;
+        return true;
+      }
     }
 
     return false;

@@ -814,7 +814,6 @@ describe('RedBlackTree', () => {
       tree.insert(15);
       tree.insert(7);
 
-      // sanity: 5 — левый ребёнок 10, чёрный; 7 — правый ребёнок 5, красный
       expect(tree.root!.left!.value).toBe(5);
       expect(tree.root!.left!.color).toBe('black');
       expect(tree.root!.left!.left).toBeNull();
@@ -827,7 +826,7 @@ describe('RedBlackTree', () => {
       expect(tree.has(5)).toBe(false);
       expect(tree.has(7)).toBe(true);
       expect(tree.has(10)).toBe(true);
-      expect(tree.has(15)).toBe(true); // ← ловит затирание 15
+      expect(tree.has(15)).toBe(true);
 
       expect(tree.root!.left).not.toBeNull();
       expect(tree.root!.left!.value).toBe(7);
@@ -841,6 +840,100 @@ describe('RedBlackTree', () => {
         return true;
       });
       expect(values).toEqual([7, 10, 15]);
+    });
+  });
+
+  describe('пункт 6.3: удаление узла с двумя детьми (successor = red leaf)', () => {
+    it('delete(5) на [10, 5, 15, 3, 7]: у 5 двое детей, successor = 7 (red leaf); 5 становится 7 (чёрным), 7 исчезает со своего места', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(3);
+      tree.insert(7);
+
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(3);
+      expect(tree.root!.left!.right).not.toBeNull();
+      expect(tree.root!.left!.right!.value).toBe(7);
+      expect(tree.root!.left!.right!.color).toBe('red');
+
+      expect(tree.delete(5)).toBe(true);
+
+      expect(tree.has(5)).toBe(false);
+      expect(tree.has(3)).toBe(true);
+      expect(tree.has(7)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(7);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(3);
+      expect(tree.root!.left!.left!.color).toBe('red');
+
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('black');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([3, 7, 10, 15]);
+    });
+
+    it('delete(10) на [10, 5, 15, 12]: у корня двое детей, successor = 12 (red leaf); корень становится 12(B)', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(12);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.left).not.toBeNull();
+      expect(tree.root!.right!.left!.value).toBe(12);
+      expect(tree.root!.right!.left!.color).toBe('red');
+
+      expect(tree.delete(10)).toBe(true);
+
+      expect(tree.has(10)).toBe(false);
+      expect(tree.has(5)).toBe(true);
+      expect(tree.has(12)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(12);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 12, 15]);
     });
   });
 });
