@@ -199,6 +199,38 @@ export class RedBlackTree<T> {
     this.insert(value, insertLeft ? node.left : node.right, [...trace, node]);
   }
 
+  delete(value: T): boolean {
+    const [node, trace] = this.findBinary(value);
+    if (node === null) {
+      return false;
+    }
+
+    if (node.left === null && node.right === null) {
+      if (node.color === "red") {
+        const parent = trace[trace.length - 2]!;
+        const isLeft = node === parent.left;
+        parent[isLeft ? "left" : "right"] = null;
+        return true;
+      }
+    }
+
+    if (node.left === null && node.right !== null || node.right === null && node.left !== null) {
+      const child = (node.left === null ? node.right : node.left)!;
+
+      if (node === this.root) {
+        this.root = child;
+      } else {
+        const parent = trace[trace.length - 2]!;
+        parent[parent.left === node ? "left" : "right"] = child;
+      }
+
+      child.color = "black";
+      return true;
+    }
+
+    return false;
+  }
+
   find(value: T) {
     const trace: RBTreeNode<T>[] = [];
     let isFound = false;
@@ -208,6 +240,26 @@ export class RedBlackTree<T> {
       return !isFound;
     });
     return isFound ? trace.slice(-1)[0] : null;
+  }
+
+  findBinary(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]):[(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+    const node = trace[trace.length - 1];
+
+    if (node === undefined) {
+      return this.findBinary(value, [this.root]);
+    }
+
+    if (node === null) {
+      return [null, trace];
+    }
+
+    const diff = this.comparator(value, node.value);
+    if (diff === 0) {
+      return [node, trace];
+    }
+
+    const isGreater = diff > 0;
+    return this.findBinary(value, [...trace, isGreater ? node.right : node.left]);
   }
 
   has(value: T) {

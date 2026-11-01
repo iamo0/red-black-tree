@@ -648,4 +648,199 @@ describe('RedBlackTree', () => {
       }
     });
   });
+
+  describe('пункт 6.1: удаление красного листа', () => {
+    it('delete(5) на [10, 5, 15] удаляет красный лист 5, возвращает true, структура сохраняется', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('red');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.delete(5)).toBe(true);
+
+      expect(tree.has(5)).toBe(false);
+      expect(tree.find(5)).toBeNull();
+
+      expect(tree.root!.left).toBeNull();
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('red');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([10, 15]);
+    });
+
+    it('delete на несуществующем значении возвращает false и не меняет дерево', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+
+      expect(tree.delete(99)).toBe(false);
+
+      expect(tree.has(5)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 15]);
+    });
+
+    it('delete на пустом дереве возвращает false, root остаётся null', () => {
+      const tree = new RedBlackTree<number>();
+      expect(tree.delete(1)).toBe(false);
+      expect(tree.root).toBeNull();
+    });
+  });
+
+  describe('пункт 6.2: удаление узла с одним ребёнком', () => {
+    it('delete(5) на [10, 5, 15, 1] удаляет чёрный узел 5 с одним красным ребёнком 1 (ребёнок становится чёрным)', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(1);
+
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(1);
+      expect(tree.root!.left!.left!.color).toBe('red');
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.delete(5)).toBe(true);
+
+      expect(tree.has(5)).toBe(false);
+      expect(tree.find(5)).toBeNull();
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(1);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([1, 10, 15]);
+    });
+
+    it('delete(15) на [10, 5, 15, 20] удаляет чёрный узел 15 с одним красным ребёнком 20', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(20);
+
+      expect(tree.root!.right!.value).toBe(15);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.right).not.toBeNull();
+      expect(tree.root!.right!.right!.value).toBe(20);
+      expect(tree.root!.right!.right!.color).toBe('red');
+      expect(tree.root!.right!.left).toBeNull();
+
+      expect(tree.delete(15)).toBe(true);
+
+      expect(tree.has(15)).toBe(false);
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(20);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 20]);
+    });
+
+    it('delete(10) на [10, 20] удаляет корень 10 с одним красным ребёнком 20 (root-подслучай)', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(20);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+      expect(tree.root!.left).toBeNull();
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(20);
+      expect(tree.root!.right!.color).toBe('red');
+
+      expect(tree.delete(10)).toBe(true);
+
+      expect(tree.has(10)).toBe(false);
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(20);
+      expect(tree.root!.color).toBe('black');
+      expect(tree.root!.left).toBeNull();
+      expect(tree.root!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([20]);
+    });
+  });
+
+  describe('пункт 6.2.1: delete — node левый ребёнок parent, единственный ребёнок справа', () => {
+    it('delete(5) на [10, 5, 15, 7]: 5 — левый ребёнок 10, единственный ребёнок 7 справа; после удаления 7 — левый ребёнок 10, 15 сохранён', () => {
+      const tree = new RedBlackTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+      tree.insert(7);
+
+      // sanity: 5 — левый ребёнок 10, чёрный; 7 — правый ребёнок 5, красный
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).not.toBeNull();
+      expect(tree.root!.left!.right!.value).toBe(7);
+      expect(tree.root!.left!.right!.color).toBe('red');
+
+      expect(tree.delete(5)).toBe(true);
+
+      expect(tree.has(5)).toBe(false);
+      expect(tree.has(7)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(15)).toBe(true); // ← ловит затирание 15
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(7);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([7, 10, 15]);
+    });
+  });
 });
