@@ -936,4 +936,49 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([5, 12, 15]);
     });
   });
+
+  describe('пункт 6.4.1: удаление чёрного листа — case 2 (дядя чёрный, оба ребёнка чёрные, parent красный)', () => {
+    it('delete(15) на ручном дереве: 15(B) — лист, sibling 5(B) с двумя null, parent 10(R) → 5→R, 10→B, балансировка', () => {
+      const tree = new RedBlackTree<number>();
+      tree.root = new RBTreeNode(20, 'black');
+      tree.root.left = new RBTreeNode(10, 'red');
+      tree.root.right = new RBTreeNode(25, 'black');
+      tree.root.left.left = new RBTreeNode(5, 'black');
+      tree.root.left.right = new RBTreeNode(15, 'black');
+
+      expect(tree.delete(15)).toBe(true);
+
+      expect(tree.has(15)).toBe(false);
+      expect(tree.has(5)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(20)).toBe(true);
+      expect(tree.has(25)).toBe(true);
+
+      expect(tree.root!.value).toBe(20);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(10);
+      expect(tree.root!.left!.color).toBe('black');
+
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(5);
+      expect(tree.root!.left!.left!.color).toBe('red');
+      expect(tree.root!.left!.left!.left).toBeNull();
+      expect(tree.root!.left!.left!.right).toBeNull();
+
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(25);
+      expect(tree.root!.right!.color).toBe('black');
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 20, 25]);
+    });
+  });
 });

@@ -6,6 +6,10 @@ export class RBTreeNode<T> {
   left: RBTreeNode<T> | null
   right: RBTreeNode<T> | null
 
+  static isNodeBlack<P>(node: RBTreeNode<P> | null) {
+    return node === null || node.color === "black";
+  }
+
   constructor(value: T, color: RBTreeNodeColor, left = null, right = null) {
     this.value = value;
     this.color = color;
@@ -199,7 +203,7 @@ export class RedBlackTree<T> {
     this.insert(value, insertLeft ? node.left : node.right, [...trace, node]);
   }
 
-  #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []):[(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+  #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
     let successor = node.right;
     trace.push(node);
     while (successor !== null && successor.left !== null) {
@@ -207,6 +211,31 @@ export class RedBlackTree<T> {
       successor = successor.left;
     }
     return [successor, trace];
+  }
+
+  #deleteFixup(node: RBTreeNode<T> | null, isLeft: boolean) {
+    if (node === null) {
+      return;
+    }
+
+    const sibling = isLeft ? node.right : node.left;
+
+    if (sibling === null) {
+      return;
+    }
+
+    if (
+      RBTreeNode.isNodeBlack(sibling) &&
+      RBTreeNode.isNodeBlack(sibling.left) &&
+      RBTreeNode.isNodeBlack(sibling.right)
+    ) {
+      sibling.color = "red";
+
+      if (node.color === "red") {
+        node.color = "black";
+        return;
+      }
+    }
   }
 
   delete(value: T): boolean {
@@ -221,6 +250,25 @@ export class RedBlackTree<T> {
         const parent = trace[trace.length - 2]!;
         const isLeft = node === parent.left;
         parent[isLeft ? "left" : "right"] = null;
+        return true;
+      } else {
+        const parent = trace[trace.length - 2];
+
+        if (parent === undefined) {
+          return false;
+        }
+
+        const isLeft = parent !== null && parent !== undefined && node === parent.left;
+
+        if (parent === null || parent === undefined) {
+          this.root = null;
+        } else if (isLeft) {
+          parent.left = null;
+        } else {
+          parent.right = null;
+        }
+
+        this.#deleteFixup(parent, isLeft);
         return true;
       }
     }
@@ -267,7 +315,7 @@ export class RedBlackTree<T> {
     return isFound ? trace.slice(-1)[0] : null;
   }
 
-  findBinary(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]):[(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+  findBinary(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
     const node = trace[trace.length - 1];
 
     if (node === undefined) {
