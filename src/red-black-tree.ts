@@ -329,22 +329,34 @@ export class RedBlackTree<T> {
     // Two children
     if (node.left !== null && node.right !== null) {
       const [successor, trace] = this.#getSuccessor(node);
-      const successorParent = trace[trace.length - 1]!;
+      const successorParent = trace[trace.length - 1] ?? null;
+      const successorGrandParent = trace[trace.length - 2] ?? null;
 
       // Red successor
       if (!RBTreeNode.isNodeBlack(successor)) {
         const s = successor!;
+        const sp = successorParent!;
         node.value = s.value;
-        successorParent[successorParent.left === s ? "left" : "right"] = s.right;
+        sp[sp.left === s ? "left" : "right"] = s.right;
         return true;
       } 
       // Black successor
       else {
         // Right successor child is red
         if (successor !== null && !RBTreeNode.isNodeBlack(successor.right)) {
+          const sp = successorParent!;
           node.value = successor.value;
-          successorParent[successorParent.left === successor ? "left" : "right"] = successor.right;
+          sp[sp.left === successor ? "left" : "right"] = successor.right;
           successor.right!.color = "black";
+          return true;
+        }
+        // Right successor is black
+        else {
+          const sp = successorParent!;
+          const isLeft = sp.left === successor;
+          node.value = successor!.value;
+          sp[sp.left === successor ? "left" : "right"] = null;
+          this.#deleteFixup(successorParent, successorGrandParent, isLeft);
           return true;
         }
       }

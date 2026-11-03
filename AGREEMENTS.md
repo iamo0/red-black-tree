@@ -114,8 +114,10 @@
   - 6.4.4. Case 4: sibling чёрный, far красный (rotate у P, done) — ✅
   - 6.4.5. Зеркала case 1, 3, 4 для `isLeft=false` — ✅
   - 6.4.6. Successor black с красным ребёнком, successor = node.right — ✅
-  - 6.4.6.1. Successor black с красным ребёнком, successor — left-descend (ловит `successorParent.right` hardcode) — ❌ в работе (тест выдан)
-  - 6.4.7. Successor black-leaf (запускает полный fixup) — ❌
+  - 6.4.6.1. Successor black с красным ребёнком, successor — left-descend — ✅
+  - 6.4.7. Successor black-leaf, successor = node.right, `node.color === "red"` — ✅
+  - 6.4.7.1. Successor black-leaf, successor — left-descend (ловит `sp.left === successor` после detach) — ❌ в работе (тест выдан)
+  - 6.4.7.2. Successor black-leaf, `node.color === "black"` (нужна рекурсия в `#deleteFixup` — потенциально новый подпункт) — ❌ (пока не запланирован как отдельный тест)
 - 6.5. Сохранение инвариантов после удаления — ❌
 
 ### 7. Утилиты
@@ -130,14 +132,14 @@
 ## Статус
 Фактическое состояние кода (red-black-tree.ts):
 - ✅ Разделы 0, 1, 2 (2.7 включён), 3, 4, 5 — закрыты.
-- ✅ 6.0, 6.1, 6.2, 6.2.1, 6.3, 6.4.1–6.4.5, 6.4.6 — закрыты.
-- ❌ 6.4.6.1 — в работе. Латентный баг: `successorParent.right = successor.right`
-  жёстко `.right`, но корректно только для `successor === node.right`. Для
-  successor-в-левом-поддереве `node.right` нужно
-  `successorParent[successorParent.left === successor ? "left" : "right"] = successor.right`.
-  Тест 6.4.6.1 (выдан) падает.
-- ℹ️ Строка-подсказка: в success-red ветке (6.3) уже есть правильный вариант тернарника —
-  в 6.4.6-ветке применён жёсткий `.right` вместо него.
-- ❌ 6.4.7, 6.5, 7.x, 8.1 — не начаты
+- ✅ 6.0, 6.1, 6.2, 6.2.1, 6.3, 6.4.1–6.4.5, 6.4.6, 6.4.6.1, 6.4.7 — закрыты.
+- ❌ 6.4.7.1 — в работе. Латентный баг: в black-leaf ветке `delete` (`sp[sp.left === successor ? "left" : "right"] = null`)
+  мутирует `sp.left/right` **до** того, как в `#deleteFixup` передаётся `isLeft = sp.left === successor`.
+  После detach это сравнение всегда `false`. Корректно для `successor === sp.right` (случай 6.4.7).
+  Некорректно для `successor === sp.left` (left-descend, случай 6.4.7.1): fixup выбирает неверный sibling,
+  ранний return, bh нарушена.
+- ℹ️ Фикс: вычислить `isLeft` до `sp[...] = null`:
+  `const isLeft = sp.left === successor; sp[isLeft ? "left" : "right"] = null; #deleteFixup(sp, sgp, isLeft);`
+- ❌ 6.4.7.2, 6.5, 7.x, 8.1 — не начаты
 
-Следующий шаг — 6.4.6.1 (successor black + red child, successor = left-descend).
+Следующий шаг — 6.4.7.1 (successor black-leaf, left-descend). Тест выдан.
