@@ -337,6 +337,16 @@ export class RedBlackTree<T> {
         node.value = s.value;
         successorParent[successorParent.left === s ? "left" : "right"] = s.right;
         return true;
+      } 
+      // Black successor
+      else {
+        // Right successor child is red
+        if (successor !== null && !RBTreeNode.isNodeBlack(successor.right)) {
+          node.value = successor.value;
+          successorParent[successorParent.left === successor ? "left" : "right"] = successor.right;
+          successor.right!.color = "black";
+          return true;
+        }
       }
     }
 
