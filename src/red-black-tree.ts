@@ -133,9 +133,10 @@ export class RedBlackTree<T> {
     const uncle = isLeft ? grandparent.right : grandparent.left;
 
     // case 1: дядя красный
-    if (uncle !== null && uncle.color === "red") {
+    if (!RBTreeNode.isNodeBlack(uncle)) {
+      const u = uncle!;
       parent.color = "black";
-      uncle.color = "black";
+      u.color = "black";
       grandparent.color = "red";
       this.#insertFixup(grandparent, trace.slice(0, -2));
       return;
@@ -246,14 +247,13 @@ export class RedBlackTree<T> {
       if (RBTreeNode.isNodeBlack(near) && RBTreeNode.isNodeBlack(far)) {
         sibling.color = "red";
 
-        if (node.color === "red") {
+        if (!RBTreeNode.isNodeBlack(node)) {
           node.color = "black";
         }
       }
 
       if (!RBTreeNode.isNodeBlack(near) && RBTreeNode.isNodeBlack(far)) {
         let nearNode = near!;
-        const s = sibling!;
         nearNode.color = sibling.color;
         sibling.color = "red";
 
@@ -287,7 +287,7 @@ export class RedBlackTree<T> {
 
     // Leaf
     if (node.left === null && node.right === null) {
-      if (node.color === "red") {
+      if (!RBTreeNode.isNodeBlack(node)) {
         const parent = trace[trace.length - 2]!;
         const isLeft = node === parent.left;
         parent[isLeft ? "left" : "right"] = null;
@@ -332,9 +332,10 @@ export class RedBlackTree<T> {
       const successorParent = trace[trace.length - 1]!;
 
       // Red successor
-      if (successor !== null && successor.color === "red") {
-        node.value = successor.value;
-        successorParent[successorParent.left === successor ? "left" : "right"] = successor.right;
+      if (!RBTreeNode.isNodeBlack(successor)) {
+        const s = successor!;
+        node.value = s.value;
+        successorParent[successorParent.left === s ? "left" : "right"] = s.right;
         return true;
       }
     }
