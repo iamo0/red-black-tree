@@ -328,9 +328,9 @@ export class RedBlackTree<T> {
 
     // Two children
     if (node.left !== null && node.right !== null) {
-      const [successor, trace] = this.#getSuccessor(node);
-      const successorParent = trace[trace.length - 1] ?? null;
-      const successorGrandParent = trace[trace.length - 2] ?? null;
+      const [successor, successorTrace] = this.#getSuccessor(node);
+      const successorParent = successorTrace[successorTrace.length - 1] ?? null;
+      const successorGrandParent = successorTrace[successorTrace.length - 2] ?? null;
 
       // Red successor
       if (!RBTreeNode.isNodeBlack(successor)) {
