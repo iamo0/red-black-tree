@@ -213,12 +213,27 @@ export class RedBlackTree<T> {
     return [successor, trace];
   }
 
-  #deleteFixup(node: RBTreeNode<T> | null, isLeft: boolean) {
+  #deleteFixup(node: RBTreeNode<T> | null, parent: RBTreeNode<T> | null, isLeft: boolean) {
     if (node === null) {
       return;
     }
 
-    const sibling = isLeft ? node.right : node.left;
+    let sibling = isLeft ? node.right : node.left;
+
+    if (sibling === null) {
+      return;
+    }
+
+    if (!RBTreeNode.isNodeBlack(sibling)) {
+      sibling.color = node.color;
+      node.color = "red";
+
+      isLeft
+        ? this.#rotateLeft(node, parent)
+        : this.#rotateRight(node, parent);
+    }
+
+    sibling = isLeft ? node.right : node.left;
 
     if (sibling === null) {
       return;
@@ -252,11 +267,8 @@ export class RedBlackTree<T> {
         parent[isLeft ? "left" : "right"] = null;
         return true;
       } else {
-        const parent = trace[trace.length - 2];
-
-        if (parent === undefined) {
-          return false;
-        }
+        const parent = trace[trace.length - 2] ?? null;
+        const grandparent = trace[trace.length - 3] ?? null;
 
         const isLeft = parent !== null && parent !== undefined && node === parent.left;
 
@@ -268,7 +280,7 @@ export class RedBlackTree<T> {
           parent.right = null;
         }
 
-        this.#deleteFixup(parent, isLeft);
+        this.#deleteFixup(parent, grandparent, isLeft);
         return true;
       }
     }
