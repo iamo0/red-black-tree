@@ -239,16 +239,42 @@ export class RedBlackTree<T> {
       return;
     }
 
-    if (
-      RBTreeNode.isNodeBlack(sibling) &&
-      RBTreeNode.isNodeBlack(sibling.left) &&
-      RBTreeNode.isNodeBlack(sibling.right)
-    ) {
-      sibling.color = "red";
+    let near = isLeft ? sibling.left : sibling.right;
+    let far = isLeft ? sibling.right : sibling.left;
 
-      if (node.color === "red") {
+    if (RBTreeNode.isNodeBlack(sibling)) {
+      if (RBTreeNode.isNodeBlack(near) && RBTreeNode.isNodeBlack(far)) {
+        sibling.color = "red";
+
+        if (node.color === "red") {
+          node.color = "black";
+        }
+      }
+
+      if (!RBTreeNode.isNodeBlack(near) && RBTreeNode.isNodeBlack(far)) {
+        let nearNode = near!;
+        const s = sibling!;
+        nearNode.color = sibling.color;
+        sibling.color = "red";
+
+        isLeft
+          ? this.#rotateRight(sibling, node)
+          : this.#rotateLeft(sibling, node);
+
+        sibling = near;
+        far = isLeft ? sibling!.right : sibling!.left;
+      }
+
+      if (!RBTreeNode.isNodeBlack(far)) {
+        const s = sibling!;
+        const f = far!;
+        s.color = node.color;
         node.color = "black";
-        return;
+        f.color = "black";
+
+        isLeft
+          ? this.#rotateLeft(node, parent)
+          : this.#rotateRight(node, parent);
       }
     }
   }

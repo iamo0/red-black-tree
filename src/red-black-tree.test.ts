@@ -1001,14 +1001,6 @@ describe('RedBlackTree', () => {
       expect(tree.has(35)).toBe(true);
       expect(tree.has(37)).toBe(true);
 
-      // После case 1 (rotateLeft(20), W→B, P→R) и case 2 (W(25)→R, P(20)→B):
-      //
-      //         30(B)
-      //        /    \
-      //     20(B)   35(B)
-      //    /   \       \
-      //   null 25(R)  37(R)
-
       expect(tree.root).not.toBeNull();
       expect(tree.root!.value).toBe(30);
       expect(tree.root!.color).toBe('black');
@@ -1037,6 +1029,46 @@ describe('RedBlackTree', () => {
         return true;
       });
       expect(values).toEqual([20, 25, 30, 35, 37]);
+    });
+  });
+
+  describe('пункт 6.4.3: удаление чёрного листа — case 3 (near red, far black) → падает в case 4', () => {
+    it('delete(10) на ручном дереве: 10(B) — лист, sibling 30(B), near 25(R), far null; rotateRight(30) + перекраска, затем case 4 → rotateLeft(20)', () => {
+      const tree = new RedBlackTree<number>();
+      tree.root = new RBTreeNode(20, 'black');
+      tree.root.left = new RBTreeNode(10, 'black');
+      tree.root.right = new RBTreeNode(30, 'black');
+      tree.root.right.left = new RBTreeNode(25, 'red');
+
+      expect(tree.delete(10)).toBe(true);
+
+      expect(tree.has(10)).toBe(false);
+      expect(tree.has(20)).toBe(true);
+      expect(tree.has(25)).toBe(true);
+      expect(tree.has(30)).toBe(true);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(25);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(20);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(30);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([20, 25, 30]);
     });
   });
 });
