@@ -1071,4 +1071,170 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([20, 25, 30]);
     });
   });
+
+  describe('пункт 6.4.4: удаление чёрного листа — case 4 (far красный, near чёрный)', () => {
+    it('delete(10) на ручном дереве: 10(B) — лист, sibling 30(B), near null, far 35(R); rotateLeft(20) + перекраска, done', () => {
+      const tree = new RedBlackTree<number>();
+      tree.root = new RBTreeNode(20, 'black');
+      tree.root.left = new RBTreeNode(10, 'black');
+      tree.root.right = new RBTreeNode(30, 'black');
+      tree.root.right.right = new RBTreeNode(35, 'red');
+
+      expect(tree.delete(10)).toBe(true);
+
+      expect(tree.has(10)).toBe(false);
+      expect(tree.has(20)).toBe(true);
+      expect(tree.has(30)).toBe(true);
+      expect(tree.has(35)).toBe(true);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(30);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(20);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(35);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([20, 30, 35]);
+    });
+  });
+
+  describe('пункт 6.4.5: зеркала case 1, 3, 4 (isLeft=false; case 2 с isLeft=false покрыт в 6.4.1)', () => {
+    it('mirror case 1: delete(30) на [20(B) ← 10(R) ← 5(B) ← 3(R), 10 → 15(B), 20 → 30(B)]: sibling 10(R), rotateRight(20), case 2', () => {
+      const tree = new RedBlackTree<number>();
+      tree.root = new RBTreeNode(20, 'black');
+      tree.root.left = new RBTreeNode(10, 'red');
+      tree.root.right = new RBTreeNode(30, 'black');
+      tree.root.left.left = new RBTreeNode(5, 'black');
+      tree.root.left.right = new RBTreeNode(15, 'black');
+      tree.root.left.left.left = new RBTreeNode(3, 'red');
+
+      expect(tree.delete(30)).toBe(true);
+
+      expect(tree.has(30)).toBe(false);
+      expect(tree.has(3)).toBe(true);
+      expect(tree.has(5)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+      expect(tree.has(20)).toBe(true);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).not.toBeNull();
+      expect(tree.root!.left!.left!.value).toBe(3);
+      expect(tree.root!.left!.left!.color).toBe('red');
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(20);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).not.toBeNull();
+      expect(tree.root!.right!.left!.value).toBe(15);
+      expect(tree.root!.right!.left!.color).toBe('red');
+      expect(tree.root!.right!.left!.left).toBeNull();
+      expect(tree.root!.right!.left!.right).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([3, 5, 10, 15, 20]);
+    });
+
+    it('mirror case 3: delete(30) на [20(B) ← 10(B) → 15(R), 20 → 30(B)]: sibling 10(B), near 15(R), far null; rotateLeft(10, 20), case 4 → rotateRight(20)', () => {
+      const tree = new RedBlackTree<number>();
+      tree.root = new RBTreeNode(20, 'black');
+      tree.root.left = new RBTreeNode(10, 'black');
+      tree.root.right = new RBTreeNode(30, 'black');
+      tree.root.left.right = new RBTreeNode(15, 'red');
+
+      expect(tree.delete(30)).toBe(true);
+
+      expect(tree.has(30)).toBe(false);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(15)).toBe(true);
+      expect(tree.has(20)).toBe(true);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(15);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(10);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(20);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([10, 15, 20]);
+    });
+
+    it('mirror case 4: delete(30) на [20(B) ← 10(B) ← 5(R), 20 → 30(B)]: sibling 10(B), near null, far 5(R); rotateRight(20) + перекраска, done', () => {
+      const tree = new RedBlackTree<number>();
+      tree.root = new RBTreeNode(20, 'black');
+      tree.root.left = new RBTreeNode(10, 'black');
+      tree.root.right = new RBTreeNode(30, 'black');
+      tree.root.left.left = new RBTreeNode(5, 'red');
+
+      expect(tree.delete(30)).toBe(true);
+
+      expect(tree.has(30)).toBe(false);
+      expect(tree.has(5)).toBe(true);
+      expect(tree.has(10)).toBe(true);
+      expect(tree.has(20)).toBe(true);
+
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.color).toBe('black');
+
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(5);
+      expect(tree.root!.left!.color).toBe('black');
+      expect(tree.root!.left!.left).toBeNull();
+      expect(tree.root!.left!.right).toBeNull();
+
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(20);
+      expect(tree.root!.right!.color).toBe('black');
+      expect(tree.root!.right!.left).toBeNull();
+      expect(tree.root!.right!.right).toBeNull();
+
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      expect(values).toEqual([5, 10, 20]);
+    });
+  });
 });
