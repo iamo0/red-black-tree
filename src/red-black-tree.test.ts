@@ -1597,4 +1597,50 @@ describe('RedBlackTree', () => {
       expect(tree.root).toBeNull();
     });
   });
+
+  describe('пункт 7.1: isValidRedBlackTree — проверка инвариантов КЧ-дерева (5.1–5.4)', () => {
+    it('пустое дерево — true (нет нарушений)', () => {
+      const tree = new RBTree<number>();
+      expect(tree.isValidRedBlackTree()).toBe(true);
+    });
+
+    it('одиночный чёрный корень — true', () => {
+      const tree = new RBTree<number>();
+      tree.insert(10);
+      expect(tree.isValidRedBlackTree()).toBe(true);
+    });
+
+    it('валидное дерево после 15 insert и 10 delete — true на каждом шаге', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
+        tree.insert(v);
+        expect(tree.isValidRedBlackTree()).toBe(true);
+      }
+      for (const v of [15, 5, 1, 20, 10, 0, 25, 12, 18, 17]) {
+        tree.delete(v);
+        expect(tree.isValidRedBlackTree()).toBe(true);
+      }
+    });
+
+    it('красный корень — false (5.1)', () => {
+      const tree = new RBTree<number>();
+      tree.root = new RBTreeNode(10, 'red');
+      expect(tree.isValidRedBlackTree()).toBe(false);
+    });
+
+    it('два красных подряд — false (5.2)', () => {
+      const tree = new RBTree<number>();
+      tree.root = new RBTreeNode(10, 'black');
+      tree.root.left = new RBTreeNode(5, 'red');
+      tree.root.left.left = new RBTreeNode(2, 'red');
+      expect(tree.isValidRedBlackTree()).toBe(false);
+    });
+
+    it('разная чёрная высота — false (5.3)', () => {
+      const tree = new RBTree<number>();
+      tree.root = new RBTreeNode(10, 'black');
+      tree.root.left = new RBTreeNode(5, 'black');
+      expect(tree.isValidRedBlackTree()).toBe(false);
+    });
+  });
 });

@@ -59,6 +59,13 @@ export class RBTree<T> {
     return RBTree.inorder(node.right, callback);
   }
 
+  static preorder<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>): boolean {
+    if (node === null) return true;
+    if (!callback(node)) return false;
+    if (!RBTree.preorder(node.left, callback)) return false;
+    return RBTree.preorder(node.right, callback);
+  }
+
   static bfs<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>, queue: RBTreeNode<P>[] = []): boolean {
     if (node === null) return true;
     if (!callback(node)) return false;
@@ -343,7 +350,7 @@ export class RBTree<T> {
         node.value = s.value;
         sp[sp.left === s ? "left" : "right"] = s.right;
         return true;
-      } 
+      }
       // Black successor
       else {
         // Right successor child is red
@@ -360,7 +367,7 @@ export class RBTree<T> {
           const isLeft = sp.left === successor;
           node.value = successor!.value;
           sp[sp.left === successor ? "left" : "right"] = null;
-          this.#deleteFixup(successorParent, successorGrandParent, isLeft, successorTrace);          return true;
+          this.#deleteFixup(successorParent, successorGrandParent, isLeft, successorTrace); return true;
         }
       }
     }
@@ -414,5 +421,48 @@ export class RBTree<T> {
 
   bfs(callback: VisitorCallback<T>) {
     return RBTree.bfs(this.root, callback);
+  }
+
+  #getBlackHeight(node: RBTreeNode<T> | null = this.root): number {
+    if (node === null) {
+      return 1;
+    }
+
+    const leftBh = this.#getBlackHeight(node.left);
+    const rightBh = this.#getBlackHeight(node.right);
+
+    if (leftBh === -1 || rightBh === -1 || leftBh !== rightBh) {
+      return -1;
+    }
+
+    if (RBTreeNode.isNodeBlack(node)) {
+      return leftBh + 1;
+    }
+
+    return leftBh;
+  }
+
+  #hasTwoRedsViolation(node: RBTreeNode<T> | null = this.root): boolean {
+    return !RBTree.preorder<T>(node, function (n) {
+      const leftIsRed = !RBTreeNode.isNodeBlack(n.left);
+      const rightIsRed = !RBTreeNode.isNodeBlack(n.right);
+
+      return RBTreeNode.isNodeBlack(n) || (!leftIsRed && !rightIsRed);
+    });
+  }
+
+  isValidRedBlackTree() {
+    if (this.root === null) {
+      return true;
+    }
+
+    if (!RBTreeNode.isNodeBlack(this.root)) {
+      return false;
+    }
+
+    return (
+      this.#getBlackHeight(this.root) > 0 &&
+      !this.#hasTwoRedsViolation(this.root)
+    );
   }
 }
