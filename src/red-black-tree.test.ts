@@ -1643,4 +1643,89 @@ describe('RedBlackTree', () => {
       expect(tree.isValidRedBlackTree()).toBe(false);
     });
   });
+
+  describe('пункт 7.2: size / isEmpty', () => {
+    it('пустое дерево: size() === 0, isEmpty() === true', () => {
+      const tree = new RBTree<number>();
+      expect(tree.size()).toBe(0);
+      expect(tree.isEmpty()).toBe(true);
+    });
+
+    it('после одной вставки: size() === 1, isEmpty() === false', () => {
+      const tree = new RBTree<number>();
+      tree.insert(10);
+      expect(tree.size()).toBe(1);
+      expect(tree.isEmpty()).toBe(false);
+    });
+
+    it('после нескольких вставок: size() совпадает с количеством уникальных значений', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      expect(tree.size()).toBe(5);
+      expect(tree.isEmpty()).toBe(false);
+    });
+
+    it('вставка дубликата не увеличивает size', () => {
+      const tree = new RBTree<number>();
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(10);
+      expect(tree.size()).toBe(2);
+    });
+
+    it('успешный delete уменьшает size на 1', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+      expect(tree.size()).toBe(3);
+      expect(tree.delete(5)).toBe(true);
+      expect(tree.size()).toBe(2);
+    });
+
+    it('delete несуществующего значения не меняет size', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+      expect(tree.delete(99)).toBe(false);
+      expect(tree.size()).toBe(3);
+    });
+
+    it('после удаления всех элементов: size() === 0, isEmpty() === true, root === null', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      for (const v of [10, 5, 15, 1, 20]) {
+        expect(tree.delete(v)).toBe(true);
+      }
+      expect(tree.size()).toBe(0);
+      expect(tree.isEmpty()).toBe(true);
+      expect(tree.root).toBeNull();
+    });
+
+    it('многократные циклы insert/delete держат size в согласии с содержимым', () => {
+      const tree = new RBTree<number>();
+      const values = [10, 5, 15, 1, 20, 7, 12, 17, 3, 8];
+      let expected = 0;
+
+      for (const v of values) {
+        tree.insert(v);
+        expected += 1;
+        expect(tree.size()).toBe(expected);
+      }
+
+      for (const v of [5, 20, 3, 15]) {
+        expect(tree.delete(v)).toBe(true);
+        expected -= 1;
+        expect(tree.size()).toBe(expected);
+        expect(tree.isEmpty()).toBe(false);
+      }
+    });
+  });
 });

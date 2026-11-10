@@ -465,4 +465,17 @@ export class RBTree<T> {
       !this.#hasTwoRedsViolation(this.root)
     );
   }
+
+  size() {
+    const trace = [];
+    RBTree.inorder((this.root), function(node) {
+      trace.push(node);
+      return true;
+    });
+    return trace.length;
+  }
+
+  isEmpty() {
+    return this.root === null;
+  }
 }
