@@ -10,7 +10,7 @@ export class RBTreeNode<T> {
     return node === null || node.color === "black";
   }
 
-  constructor(value: T, color: RBTreeNodeColor, left = null, right = null) {
+  constructor(value: T, color: RBTreeNodeColor, left: RBTreeNode<T> | null = null, right: RBTreeNode<T> | null = null) {
     this.value = value;
     this.color = color;
     this.left = left;
