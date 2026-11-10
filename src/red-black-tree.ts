@@ -48,15 +48,15 @@ function DEFAULT_COMPARATOR<T>(a: T, b: T) {
   return 0;
 }
 
-export class RedBlackTree<T> {
+export class RBTree<T> {
   root: RBTreeNode<T> | null
   comparator: RBComparatorFunction<T>
 
   static inorder<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>): boolean {
     if (node === null) return true;
-    if (!RedBlackTree.inorder(node.left, callback)) return false;
+    if (!RBTree.inorder(node.left, callback)) return false;
     if (!callback(node)) return false;
-    return RedBlackTree.inorder(node.right, callback);
+    return RBTree.inorder(node.right, callback);
   }
 
   static bfs<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>, queue: RBTreeNode<P>[] = []): boolean {
@@ -65,7 +65,7 @@ export class RedBlackTree<T> {
     if (node.left !== null) queue.push(node.left);
     if (node.right !== null) queue.push(node.right);
     if (queue.length === 0) return true;
-    return RedBlackTree.bfs(queue.shift()!, callback, queue);
+    return RBTree.bfs(queue.shift()!, callback, queue);
   }
 
   constructor(cmp: RBComparatorFunction<T> = DEFAULT_COMPARATOR) {
@@ -206,7 +206,6 @@ export class RedBlackTree<T> {
 
   #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
     let successor = node.right;
-    trace.push(node);
     while (successor !== null && successor.left !== null) {
       trace.push(successor);
       successor = successor.left;
@@ -214,7 +213,7 @@ export class RedBlackTree<T> {
     return [successor, trace];
   }
 
-  #deleteFixup(node: RBTreeNode<T> | null, parent: RBTreeNode<T> | null, isLeft: boolean) {
+  #deleteFixup(node: RBTreeNode<T> | null, parent: RBTreeNode<T> | null, isLeft: boolean, trace: (RBTreeNode<T> | null)[] = []) {
     if (node === null) {
       return;
     }
@@ -249,6 +248,11 @@ export class RedBlackTree<T> {
 
         if (!RBTreeNode.isNodeBlack(node)) {
           node.color = "black";
+        } else if (parent !== null) {
+          const grandparent = trace[trace.length - 3] ?? null;
+          const parentIsLeft = parent.left === node;
+
+          this.#deleteFixup(parent, grandparent, parentIsLeft, trace.slice(0, -1));
         }
       }
 
@@ -306,7 +310,7 @@ export class RedBlackTree<T> {
           parent.right = null;
         }
 
-        this.#deleteFixup(parent, grandparent, isLeft);
+        this.#deleteFixup(parent, grandparent, isLeft, trace.slice(0, -1));
         return true;
       }
     }
@@ -328,7 +332,7 @@ export class RedBlackTree<T> {
 
     // Two children
     if (node.left !== null && node.right !== null) {
-      const [successor, successorTrace] = this.#getSuccessor(node);
+      const [successor, successorTrace] = this.#getSuccessor(node, [...trace]);
       const successorParent = successorTrace[successorTrace.length - 1] ?? null;
       const successorGrandParent = successorTrace[successorTrace.length - 2] ?? null;
 
@@ -356,8 +360,7 @@ export class RedBlackTree<T> {
           const isLeft = sp.left === successor;
           node.value = successor!.value;
           sp[sp.left === successor ? "left" : "right"] = null;
-          this.#deleteFixup(successorParent, successorGrandParent, isLeft);
-          return true;
+          this.#deleteFixup(successorParent, successorGrandParent, isLeft, successorTrace);          return true;
         }
       }
     }
@@ -406,10 +409,10 @@ export class RedBlackTree<T> {
   }
 
   inOrder(callback: VisitorCallback<T>) {
-    return RedBlackTree.inorder<T>(this.root, callback);
+    return RBTree.inorder<T>(this.root, callback);
   }
 
   bfs(callback: VisitorCallback<T>) {
-    return RedBlackTree.bfs(this.root, callback);
+    return RBTree.bfs(this.root, callback);
   }
 }
