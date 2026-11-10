@@ -211,8 +211,8 @@ export class RBTree<T> {
     this.#insert(value, insertLeft ? node.left : node.right, [...trace, node]);
   }
 
-  insert(value: T, node: RBTreeNode<T> | null = this.root) {
-    this.#insert(value, node, []);
+  insert(value: T) {
+    this.#insert(value, this.root, []);
   }
 
   #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
@@ -382,11 +382,7 @@ export class RBTree<T> {
   }
 
   #find(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
-    const node = trace[trace.length - 1];
-
-    if (node === undefined) {
-      return this.#find(value, [this.root]);
-    }
+    const node = trace[trace.length - 1]!;
 
     if (node === null) {
       return [null, trace];
@@ -402,7 +398,7 @@ export class RBTree<T> {
   }
 
   find(value: T) {
-    const [result] = this.#find(value);
+    const [result] = this.#find(value, [this.root]);
     return result;
   }
 
