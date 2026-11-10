@@ -181,7 +181,7 @@ export class RBTree<T> {
     }
   }
 
-  insert(value: T, node: RBTreeNode<T> | null = this.root, trace: RBTreeNode<T>[] = []) {
+  #insert(value: T, node: RBTreeNode<T> | null = this.root, trace: RBTreeNode<T>[] = []) {
     if (node === null) {
       this.root = new RBTreeNode(value, "black");
       return;
@@ -208,7 +208,11 @@ export class RBTree<T> {
       return;
     }
 
-    this.insert(value, insertLeft ? node.left : node.right, [...trace, node]);
+    this.#insert(value, insertLeft ? node.left : node.right, [...trace, node]);
+  }
+
+  insert(value: T, node: RBTreeNode<T> | null = this.root) {
+    this.#insert(value, node, []);
   }
 
   #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
@@ -220,27 +224,27 @@ export class RBTree<T> {
     return [successor, trace];
   }
 
-  #deleteFixup(node: RBTreeNode<T> | null, parent: RBTreeNode<T> | null, isLeft: boolean, trace: (RBTreeNode<T> | null)[] = []) {
-    if (node === null) {
+  #deleteFixup(parent: RBTreeNode<T> | null, grandparent: RBTreeNode<T> | null, isLeft: boolean, trace: (RBTreeNode<T> | null)[] = []) {
+    if (parent === null) {
       return;
     }
 
-    let sibling = isLeft ? node.right : node.left;
+    let sibling = isLeft ? parent.right : parent.left;
 
     if (sibling === null) {
       return;
     }
 
     if (!RBTreeNode.isNodeBlack(sibling)) {
-      sibling.color = node.color;
-      node.color = "red";
+      sibling.color = parent.color;
+      parent.color = "red";
 
       isLeft
-        ? this.#rotateLeft(node, parent)
-        : this.#rotateRight(node, parent);
+        ? this.#rotateLeft(parent, grandparent)
+        : this.#rotateRight(parent, grandparent);
     }
 
-    sibling = isLeft ? node.right : node.left;
+    sibling = isLeft ? parent.right : parent.left;
 
     if (sibling === null) {
       return;
@@ -253,13 +257,13 @@ export class RBTree<T> {
       if (RBTreeNode.isNodeBlack(near) && RBTreeNode.isNodeBlack(far)) {
         sibling.color = "red";
 
-        if (!RBTreeNode.isNodeBlack(node)) {
-          node.color = "black";
-        } else if (parent !== null) {
-          const grandparent = trace[trace.length - 3] ?? null;
-          const parentIsLeft = parent.left === node;
+        if (!RBTreeNode.isNodeBlack(parent)) {
+          parent.color = "black";
+        } else if (grandparent !== null) {
+          const greatGrandparent = trace[trace.length - 3] ?? null;
+          const grandparentIsLeft = grandparent.left === parent;
 
-          this.#deleteFixup(parent, grandparent, parentIsLeft, trace.slice(0, -1));
+          this.#deleteFixup(grandparent, greatGrandparent, grandparentIsLeft, trace.slice(0, -1));
         }
       }
 
@@ -269,8 +273,8 @@ export class RBTree<T> {
         sibling.color = "red";
 
         isLeft
-          ? this.#rotateRight(sibling, node)
-          : this.#rotateLeft(sibling, node);
+          ? this.#rotateRight(sibling, parent)
+          : this.#rotateLeft(sibling, parent);
 
         sibling = near;
         far = isLeft ? sibling!.right : sibling!.left;
@@ -279,13 +283,13 @@ export class RBTree<T> {
       if (!RBTreeNode.isNodeBlack(far)) {
         const s = sibling!;
         const f = far!;
-        s.color = node.color;
-        node.color = "black";
+        s.color = parent.color;
+        parent.color = "black";
         f.color = "black";
 
         isLeft
-          ? this.#rotateLeft(node, parent)
-          : this.#rotateRight(node, parent);
+          ? this.#rotateLeft(parent, grandparent)
+          : this.#rotateRight(parent, grandparent);
       }
     }
   }
