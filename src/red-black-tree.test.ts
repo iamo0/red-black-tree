@@ -1491,4 +1491,110 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([10, 30, 50, 60, 80, 90]);
     });
   });
+
+  describe('пункт 6.5: сохранение инвариантов КЧ-дерева после удаления', () => {
+    function blackHeight(node: RBTreeNode<number> | null): number {
+      if (node === null) return 1;
+      const lh = blackHeight(node.left);
+      if (lh < 0) return -1;
+      const rh = blackHeight(node.right);
+      if (rh < 0) return -1;
+      if (lh !== rh) return -1;
+      return lh + (node.color === 'black' ? 1 : 0);
+    }
+
+    function redRedViolations(tree: RBTree<number>): string[] {
+      const violations: string[] = [];
+      tree.inOrder((node) => {
+        if (node.color === 'red') {
+          if (node.left !== null && node.left.color === 'red') {
+            violations.push(`${node.value}(R)→${node.left.value}(R)`);
+          }
+          if (node.right !== null && node.right.color === 'red') {
+            violations.push(`${node.value}(R)→${node.right.value}(R)`);
+          }
+        }
+        return true;
+      });
+      return violations;
+    }
+
+    function inOrderValues(tree: RBTree<number>): number[] {
+      const values: number[] = [];
+      tree.inOrder((node) => {
+        values.push(node.value);
+        return true;
+      });
+      return values;
+    }
+
+    function assertInvariants(tree: RBTree<number>) {
+      if (tree.root !== null) {
+        expect(tree.root.color).toBe('black');
+      }
+
+      expect(redRedViolations(tree)).toEqual([]);
+      expect(blackHeight(tree.root)).toBeGreaterThanOrEqual(1);
+
+      const values = inOrderValues(tree);
+      const sorted = [...values].sort((a, b) => a - b);
+      expect(values).toEqual(sorted);
+    }
+
+    it('после каждого delete(15, 5, 1, 20, 10, 0, 25, 12, 18, 17) на дереве из insert([10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) инварианты сохранены и длина уменьшилась на 1', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
+        tree.insert(v);
+      }
+
+      const initial = inOrderValues(tree);
+      expect(initial).toHaveLength(15);
+      assertInvariants(tree);
+
+      let size = initial.length;
+      const toDelete = [15, 5, 1, 20, 10, 0, 25, 12, 18, 17];
+
+      for (const v of toDelete) {
+        expect(tree.delete(v)).toBe(true);
+        size -= 1;
+        expect(inOrderValues(tree)).toHaveLength(size);
+        assertInvariants(tree);
+      }
+
+      expect(inOrderValues(tree)).toEqual([2, 3, 7, 8, 14]);
+    });
+
+    it('удаление всех элементов по одному: после каждого шага инварианты, в конце root === null и bh = 1', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
+        tree.insert(v);
+      }
+
+      const all = inOrderValues(tree).reverse();
+
+      for (const v of all) {
+        expect(tree.delete(v)).toBe(true);
+        assertInvariants(tree);
+      }
+
+      expect(tree.root).toBeNull();
+      expect(inOrderValues(tree)).toEqual([]);
+      expect(blackHeight(tree.root)).toBe(1);
+    });
+
+    it('удаление корня на каждом шаге: корень остаётся чёрным и инварианты сохраняются', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
+        tree.insert(v);
+      }
+
+      while (tree.root !== null) {
+        const rootValue = tree.root.value;
+        expect(tree.delete(rootValue)).toBe(true);
+        assertInvariants(tree);
+      }
+
+      expect(tree.root).toBeNull();
+    });
+  });
 });
