@@ -261,9 +261,9 @@ export class RBTree<T> {
           parent.color = "black";
         } else if (grandparent !== null) {
           const greatGrandparent = trace[trace.length - 3] ?? null;
-          const grandparentIsLeft = grandparent.left === parent;
+          const parentIsLeft = grandparent.left === parent;
 
-          this.#deleteFixup(grandparent, greatGrandparent, grandparentIsLeft, trace.slice(0, -1));
+          this.#deleteFixup(grandparent, greatGrandparent, parentIsLeft, trace.slice(0, -1));
         }
       }
 
@@ -295,7 +295,7 @@ export class RBTree<T> {
   }
 
   delete(value: T): boolean {
-    const [node, trace] = this.find(value);
+    const [node, trace] = this.#find(value);
     if (node === null) {
       return false;
     }
@@ -337,6 +337,8 @@ export class RBTree<T> {
         parent[parent.left === node ? "left" : "right"] = child;
       }
 
+      // В валидном КЧ-дереве node с одним ребёнком всегда чёрный,
+      // а ребёнок — красный; перекраска ребёнка компенсирует потерю чёрного.
       child.color = "black";
       return true;
     }
@@ -376,14 +378,14 @@ export class RBTree<T> {
       }
     }
 
-    return false;
+    throw new Error("unreachable");
   }
 
-  find(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+  #find(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
     const node = trace[trace.length - 1];
 
     if (node === undefined) {
-      return this.find(value, [this.root]);
+      return this.#find(value, [this.root]);
     }
 
     if (node === null) {
@@ -396,11 +398,16 @@ export class RBTree<T> {
     }
 
     const isGreater = diff > 0;
-    return this.find(value, [...trace, isGreater ? node.right : node.left]);
+    return this.#find(value, [...trace, isGreater ? node.right : node.left]);
+  }
+
+  find(value: T) {
+    const [result] = this.#find(value);
+    return result;
   }
 
   has(value: T) {
-    const [found] = this.find(value);
+    const found = this.find(value);
     return found !== null;
   }
 
@@ -457,7 +464,7 @@ export class RBTree<T> {
 
   size() {
     const trace = [];
-    RBTree.inorder((this.root), function(node) {
+    RBTree.inorder((this.root), function (node) {
       trace.push(node);
       return true;
     });
