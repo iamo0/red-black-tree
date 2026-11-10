@@ -168,18 +168,18 @@ describe('RedBlackTree', () => {
       tree.root!.left!.left = new RBTreeNode(2, 'red');
       tree.root!.left!.right = new RBTreeNode(7, 'red');
 
-      const foundLeft = tree.find(7);
+      const [foundLeft] = tree.find(7);
       expect(foundLeft).not.toBeNull();
       expect(foundLeft!.value).toBe(7);
 
-      const foundRoot = tree.find(10);
+      const [foundRoot] = tree.find(10);
       expect(foundRoot).not.toBeNull();
       expect(foundRoot).toBe(tree.root);
     });
   });
 
   describe('пункт 2.6.2: find — отсутствующее значение', () => {
-    it('возвращает null для значений, которых нет в дереве', () => {
+    it('возвращает [null, trace] для значений, которых нет в дереве', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -187,16 +187,16 @@ describe('RedBlackTree', () => {
       tree.root!.left!.left = new RBTreeNode(2, 'red');
       tree.root!.left!.right = new RBTreeNode(7, 'red');
 
-      expect(tree.find(6)).toBeNull();
-      expect(tree.find(99)).toBeNull();
-      expect(tree.find(0)).toBeNull();
+      expect(tree.find(6)[0]).toBeNull();
+      expect(tree.find(99)[0]).toBeNull();
+      expect(tree.find(0)[0]).toBeNull();
     });
   });
 
   describe('пункт 2.6.3: find на пустом дереве', () => {
-    it('возвращает null (characterization / regression guard)', () => {
+    it('возвращает [null, trace] (characterization / regression guard)', () => {
       const tree = new RBTree<number>();
-      expect(tree.find(10)).toBeNull();
+      expect(tree.find(10)[0]).toBeNull();
     });
   });
 
@@ -319,16 +319,16 @@ describe('RedBlackTree', () => {
       expect(tree.root!.right).not.toBeNull();
       expect(tree.root!.right!.value).toBe(5);
 
-      expect(tree.find(5)).not.toBeNull();
-      expect(tree.find(5)!.value).toBe(5);
-      expect(tree.find(10)).not.toBeNull();
-      expect(tree.find(15)).not.toBeNull();
+      expect(tree.find(5)[0]).not.toBeNull();
+      expect(tree.find(5)[0]!.value).toBe(5);
+      expect(tree.find(10)[0]).not.toBeNull();
+      expect(tree.find(15)[0]).not.toBeNull();
 
       expect(tree.has(5)).toBe(true);
       expect(tree.has(10)).toBe(true);
       expect(tree.has(15)).toBe(true);
 
-      expect(tree.find(7)).toBeNull();
+      expect(tree.find(7)[0]).toBeNull();
       expect(tree.has(7)).toBe(false);
     });
   });
@@ -664,7 +664,7 @@ describe('RedBlackTree', () => {
       expect(tree.delete(5)).toBe(true);
 
       expect(tree.has(5)).toBe(false);
-      expect(tree.find(5)).toBeNull();
+      expect(tree.find(5)[0]).toBeNull();
 
       expect(tree.root!.left).toBeNull();
 
@@ -727,7 +727,7 @@ describe('RedBlackTree', () => {
       expect(tree.delete(5)).toBe(true);
 
       expect(tree.has(5)).toBe(false);
-      expect(tree.find(5)).toBeNull();
+      expect(tree.find(5)[0]).toBeNull();
 
       expect(tree.root!.left).not.toBeNull();
       expect(tree.root!.left!.value).toBe(1);

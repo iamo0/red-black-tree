@@ -291,7 +291,7 @@ export class RBTree<T> {
   }
 
   delete(value: T): boolean {
-    const [node, trace] = this.findBinary(value);
+    const [node, trace] = this.find(value);
     if (node === null) {
       return false;
     }
@@ -375,22 +375,11 @@ export class RBTree<T> {
     return false;
   }
 
-  find(value: T) {
-    const trace: RBTreeNode<T>[] = [];
-    let isFound = false;
-    this.inOrder((node) => {
-      trace.push(node);
-      isFound = this.comparator(node.value, value) === 0;
-      return !isFound;
-    });
-    return isFound ? trace.slice(-1)[0] : null;
-  }
-
-  findBinary(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+  find(value: T, trace: (RBTreeNode<T> | null)[] = [this.root]): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
     const node = trace[trace.length - 1];
 
     if (node === undefined) {
-      return this.findBinary(value, [this.root]);
+      return this.find(value, [this.root]);
     }
 
     if (node === null) {
@@ -403,16 +392,12 @@ export class RBTree<T> {
     }
 
     const isGreater = diff > 0;
-    return this.findBinary(value, [...trace, isGreater ? node.right : node.left]);
+    return this.find(value, [...trace, isGreater ? node.right : node.left]);
   }
 
   has(value: T) {
-    let has = false;
-    this.inOrder((node) => {
-      has = this.comparator(node.value, value) === 0;
-      return !has;
-    });
-    return has;
+    const [found] = this.find(value);
+    return found !== null;
   }
 
   inOrder(callback: VisitorCallback<T>) {
