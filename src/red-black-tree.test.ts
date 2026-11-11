@@ -2045,4 +2045,198 @@ describe('RedBlackTree', () => {
       expect([...tree]).toEqual([20, 15, 10, 5, 1]);
     });
   });
+
+  describe('пункт 8.4: toString / print', () => {
+    describe('toString: [...this].toString()', () => {
+      it('пустое дерево → ""', () => {
+        const tree = new RBTree<number>();
+        expect(tree.toString()).toBe('');
+      });
+
+      it('один элемент → "10" (без скобок, без цвета)', () => {
+        const tree = new RBTree<number>();
+        tree.insert(10);
+        expect(tree.toString()).toBe('10');
+      });
+
+      it('несколько элементов → значения через запятую в порядке inOrder', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+        expect(tree.toString()).toBe('5,10,15');
+      });
+
+      it('большое дерево → inOrder-порядок через запятую', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15, 1, 20, 7, 12, 17, 3, 8]) {
+          tree.insert(v);
+        }
+        expect(tree.toString()).toBe('1,3,5,7,8,10,12,15,17,20');
+      });
+
+      it('после delete отражает актуальное содержимое', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+        expect(tree.toString()).toBe('5,10,15');
+
+        tree.delete(10);
+        expect(tree.toString()).toBe('5,15');
+      });
+
+      it('после clear → ""', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+        tree.clear();
+        expect(tree.toString()).toBe('');
+      });
+
+      it('кастомный reverse-компаратор → inOrder-порядок (убывание по значению)', () => {
+        const reverse = (a: number, b: number) => b - a;
+        const tree = new RBTree<number>(reverse);
+        for (const v of [10, 5, 15, 1, 20]) {
+          tree.insert(v);
+        }
+        expect(tree.toString()).toBe('20,15,10,5,1');
+      });
+
+      it('строго равен [...tree].toString()', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15, 1, 20]) {
+          tree.insert(v);
+        }
+        expect(tree.toString()).toBe([...tree].toString());
+      });
+    });
+
+    describe('print: preorder с L:/R: и отступом 2*depth', () => {
+      it('пустое дерево → ""', () => {
+        const tree = new RBTree<number>();
+        expect(tree.print()).toBe('');
+      });
+
+      it('один узел → "10(B)" без отступа', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(10, 'black');
+        expect(tree.print()).toBe('10(B)');
+      });
+
+      it('узел с двумя детьми: L: и R: на глубине 1', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(10, 'black');
+        tree.root.left = new RBTreeNode(5, 'red');
+        tree.root.right = new RBTreeNode(15, 'red');
+
+        expect(tree.print()).toBe(
+          '10(B)\n' +
+          '  L: 5(R)\n' +
+          '  R: 15(R)'
+        );
+      });
+
+      it('только левый ребёнок → одна строка L: на глубине 1', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(10, 'black');
+        tree.root.left = new RBTreeNode(5, 'red');
+
+        expect(tree.print()).toBe(
+          '10(B)\n' +
+          '  L: 5(R)'
+        );
+      });
+
+      it('только правый ребёнок → одна строка R: на глубине 1', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(10, 'black');
+        tree.root.right = new RBTreeNode(15, 'red');
+
+        expect(tree.print()).toBe(
+          '10(B)\n' +
+          '  R: 15(R)'
+        );
+      });
+
+      it('трёхуровневое дерево: отступ 2*depth, preorder', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(10, 'black');
+        tree.root.left = new RBTreeNode(5, 'red');
+        tree.root.right = new RBTreeNode(15, 'black');
+        tree.root.left.left = new RBTreeNode(2, 'black');
+        tree.root.left.right = new RBTreeNode(7, 'black');
+
+        expect(tree.print()).toBe(
+          '10(B)\n' +
+          '  L: 5(R)\n' +
+          '    L: 2(B)\n' +
+          '    R: 7(B)\n' +
+          '  R: 15(B)'
+        );
+      });
+
+      it('preorder: правое поддерево корня идёт после всего левого', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(20, 'black');
+        tree.root.left = new RBTreeNode(10, 'black');
+        tree.root.right = new RBTreeNode(30, 'black');
+        tree.root.left.left = new RBTreeNode(5, 'red');
+        tree.root.right.right = new RBTreeNode(40, 'red');
+
+        expect(tree.print()).toBe(
+          '20(B)\n' +
+          '  L: 10(B)\n' +
+          '    L: 5(R)\n' +
+          '  R: 30(B)\n' +
+          '    R: 40(R)'
+        );
+      });
+
+      it('не содержит завершающего \\n', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+        expect(tree.print().endsWith('\n')).toBe(false);
+      });
+
+      it('не мутирует дерево: значения и структура остаются прежними', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+
+        const before = [...tree];
+        const printBefore = tree.print();
+
+        const after = [...tree];
+        expect(after).toEqual(before);
+        expect(tree.print()).toBe(printBefore);
+      });
+
+      it('после insert: интеграционно — цвета из insert видны в выводе', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+        // 10(B) — корень; 5(R), 15(R) — красные дети после вставки в пустое дерево.
+        expect(tree.print()).toBe(
+          '10(B)\n' +
+          '  L: 5(R)\n' +
+          '  R: 15(R)'
+        );
+      });
+
+      it('после clear → ""', () => {
+        const tree = new RBTree<number>();
+        for (const v of [10, 5, 15]) {
+          tree.insert(v);
+        }
+        tree.clear();
+        expect(tree.print()).toBe('');
+      });
+    });
+  });
 });

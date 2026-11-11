@@ -48,6 +48,21 @@ function DEFAULT_COMPARATOR<T>(a: T, b: T) {
   return 0;
 }
 
+
+
+function preorderWithLevelAndSide<T>(
+  node: RBTreeNode<T> | null,
+  callback: (node: RBTreeNode<T>, level: number, side: "left" | "right" | null) => boolean,
+  level: number = 0,
+  side: "left" | "right" | null = null
+) {
+  if (node === null) return true;
+  if (!callback(node, level, side)) return false;
+  if (!preorderWithLevelAndSide(node.left, callback, level + 1, "left")) return false;
+  return preorderWithLevelAndSide(node.right, callback, level + 1, "right");
+}
+
+
 export class RBTree<T> {
   root: RBTreeNode<T> | null
   comparator: RBComparatorFunction<T>
@@ -509,5 +524,25 @@ export class RBTree<T> {
 
   *[Symbol.iterator]() {
     yield* this.#inorderValues(this.root);
+  }
+
+  toString() {
+    return [...this].toString();
+  }
+
+  print() {
+    const sideLabel: Record<"left" | "right", string> = {
+      ["left"]: "L",
+      ["right"]: "R",
+    };
+
+    const lines: string[] = [];
+
+    preorderWithLevelAndSide(this.root, function (node, level, side) {
+      lines.push(`${new Array(level).fill(`  `).join(``)}${side === null ? `` : `${sideLabel[side]}: `}${node.value}(${RBTreeNode.isNodeBlack(node) ? `B` : `R`})`);
+      return true;
+    });
+
+    return lines.join(`\n`);
   }
 }
