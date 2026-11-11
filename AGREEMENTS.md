@@ -17,7 +17,7 @@
 10. Без аргумента используется компаратор по умолчанию (естественный порядок).
 
 ## Обходчики (visitors)
-11. Реализуем только inOrder и bfs. preOrder и postOrder — вырезаны (не нужны).
+11. Публичный visitor-API: `inOrder` и `bfs` (instance-методы). `preorder` **не входит** в публичный visitor-API — он существует как внутренний `static` helper (используется в `isValidRedBlackTree` и `preorderWithLevelAndSide` для `print`). `postOrder` отсутствует. Тесты на `RBTree.preorder` — regression guard (раздел 9.4), не контракт публичного API.
 12. Контракт колбэка обходчика: (node) => boolean. Без void.
 13. false из колбэка — остановить обход; true — продолжить.
 14. Колбэк обязан возвращать boolean на всех путях во всех тестах.
@@ -37,6 +37,8 @@
 29. Пункты плана не схлопываются. Каждый пункт остаётся отдельной строкой даже после закрытия (со своим ✅). Запрещено заменять группы смежных пунктов диапазоном (`3.1–3.5 — ✅`, `4.0–4.4 — ✅`) и запрещено использовать составные строки вида `2.1–2.5 — ✅`: это стирает информацию о том, какие именно подпункты были выполнены. Исключений нет — каждый пункт выписывается отдельно.
 30. Тесты, строящие деревья вручную (через `new RBTreeNode`), обязаны сохранять BST-свойство (`left.value < parent.value < right.value` при дефолтном компараторе). Если BST нельзя получить «отражением» значений (это распространённая ошибка при зеркальных тестах), значения подбираются заново под нужную структуру.
 31. Ручная сборка через `new RBTreeNode` в visitor-тестах (2.1, 2.2, 2.3, 2.4, 2.6.1, 2.6.2, 2.6.4) сохраняется намеренно. Это обеспечивает независимость `bfs`/`inOrder`/`find`/`has` от корректности `insert`/`insertFixup`. Переписывание таких тестов на `insert` запрещено — это маскирует баги в `insert` под баги в `bfs` и наоборот.
+32. Тесты static-API visitor'ов (9.2, 9.3, 9.4) используют `mock` из `bun:test`. Проверяется: (а) количество вызовов через `toHaveBeenCalledTimes`, (б) порядок и значения аргументов через `mock.calls.map(call => call[0].value)`, (в) референс узла через `expect(cb.mock.calls[i]![0]).toBe(expectedNode)`. Array-trace (`seen.push(n.value)` внутри колбэка) для этих тестов запрещён — маскирует лишние/пропущенные вызовы и не проверяет аргументы на референс.
+33. Callback, передаваемый в `mock` в тестах 9.2–9.4, **обязан иметь типовой параметр** `RBTreeNode<number>` (`mock((_node: RBTreeNode<number>) => ...)`). Без параметра TS выводит `mock.calls` как пустой кортеж `[]`, и `mock.calls[0]![0]` не типизируется (`TS2493`/`TS2769`/`TS2532`). С параметром `mock.calls` выводится как `[RBTreeNode<number>][]`, и `calls[i]![0]` — валидный узел.
 
 ## Теоретическая справка к тестам групп 4, 5, 6
 25. Каждый тест в группах 4, 5, 6 сопровождается короткой теоретической справкой.
@@ -139,13 +141,19 @@
 - 8.3. Итератор `Symbol.iterator` в порядке `inOrder` — ✅
 - 8.4. `toString(): string` (as `[...this].toString()`) и `print(): string` (preorder + `L:`/`R:` + 2 пробела на глубину) — ✅
 
+### 9. Static API (активировано по согласованию)
+- 9.1. `RBTreeNode.isNodeBlack(node)` — `null → true`, `black → true`, `red → false` — ✅
+- 9.2. `RBTree.inorder(node, cb)` — `null`, порядок `L→N→R`, ранний выход — ✅ (через `mock`)
+- 9.3. `RBTree.bfs(node, cb, queue)` — `null`, уровневый порядок, ранний выход, явный `queue` — ✅ (через `mock`)
+- 9.4. `RBTree.preorder(node, cb)` — regression guard внутреннего helper'а: `null`, порядок `N→L→R`, ранний выход — ✅ (через `mock`)
+
 ---
 
 ## Статус
 
 Фактическое состояние кода (red-black-tree.ts). Источник истины — код, не этот раздел.
 
-Все пункты плана — закрыты (✅):
+Закрытые пункты (✅ в плане выше):
 
 - 0.1, 0.4
 - 1.1, 1.2, 1.3, 1.4
@@ -163,27 +171,29 @@
 - 6.5
 - 7.1, 7.2
 - 8.1, 8.2, 8.3, 8.4
+- 9.1, 9.2, 9.3, 9.4
 
 Открытых / в работе — нет.
 
 Замечания по фактическому коду:
 
-- `min`/`max` — рекурсивный спуск по `left`/`right`; BST-структура кодирует порядок компаратора, `comparator` внутри не используется.
+- `min`/`max` — рекурсивный спуск по `left`/`right`.
 - `clear` — `this.root = null`.
-- `[Symbol.iterator]` — рекурсивный генератор `#inorderValues` через `yield*`. Память O(h), не O(n).
+- `[Symbol.iterator]` — рекурсивный генератор `#inorderValues` через `yield*`.
 - `toString` — `[...this].toString()`.
-- `print` — через свободную функцию `preorderWithLevelAndSide(node, cb, level, side)`; контракт `preorder` сохранён (в т.ч. `node === null → return true`). Публичный `RBTree.preorder` не расширялся.
-- **11**: публичный visitor-API — только `inOrder` и `bfs`. `RBTree.preorder` и `preorderWithLevelAndSide` — вспомогательные, отдельных публичных тестов нет.
+- `print` — через `preorderWithLevelAndSide`; контракт `preorder` (`node === null → true`) сохранён.
+- Публичный visitor-API: `inOrder` (instance) → `RBTree.inorder` (static), `bfs` (instance) → `RBTree.bfs` (static). `RBTree.preorder` — внутренний helper. `RBTreeNode.isNodeBlack` — публичный static-предикат.
 
 ---
 
 ## Журнал изменений интерфейса и плана
 - 7.1: `checkInvariants()` → `isValidRedBlackTree()`.
-- 8.1 (старая формулировка — «переписать visitor-тесты на `insert`»): удалён из плана (п.31). Нынешний 8.1 — `min`/`max`.
-- `find`: публичная сигнатура — `RBTreeNode<T> | null`; BST-спуск с trace — `#find(value, trace): [node, trace]`. П.15a обновлён, добавлен п.15a'.
+- 8.1 (старая формулировка — «переписать visitor-тесты на `insert`»): удалён из плана (п.31).
+- `find`: публичная сигнатура — `RBTreeNode<T> | null`; BST-спуск с trace — `#find(value, trace): [node, trace]`.
 - `insert`: публичная сигнатура — `insert(value: T)`; рекурсивный спуск — `#insert(value, node, trace)`.
 - `delete`: wiring к `find` исправлен (`this.find(value)` → `this.#find(value)`).
 - Раздел 8: активирован по согласованию. 8.1–8.4 закрыты.
-- 8.2: реализация — `this.root = null`.
-- 8.3: реализация — рекурсивный генератор с `yield*`.
-- 8.4: контракт — `toString()` как `[...this].toString()`; `print()` — preorder + `L:`/`R:` + 2 пробела на глубину, без завершающего `\n`. Формат A выбран пользователем.
+- 8.4: `toString()` как `[...this].toString()`; `print()` — preorder + `L:`/`R:` + 2 пробела на глубину, без завершающего `\n`. Формат A.
+- П.11 переформулирован: публичный visitor-API — только `inOrder`/`bfs`. `preorder` не входит в публичный API — внутренний helper. Тесты на него — regression guard (9.4).
+- Раздел 9 «Static API» добавлен (9.1–9.4). Тесты 9.2, 9.3, 9.4 переписаны с array-trace на `mock` из `bun:test` (по запросу пользователя). Зафиксировано п.32.
+- **На шаге `bun check` выявлены TS-ошибки в mock-тестах 9.2–9.4**: `mock(() => true)` без параметра выводит `mock.calls` как `[]`, индексация `mock.calls[0]![0]` не типизируется (`TS2493`/`TS2769`/`TS2532`, 60 ошибок). Исправлено добавлением типового параметра `RBTreeNode<number>` в callback `mock`. Зафиксировано п.33.

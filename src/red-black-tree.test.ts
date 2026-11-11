@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect, mock } from 'bun:test';
 import { RBTree, RBTreeNode } from './red-black-tree';
 
 describe('RedBlackTree', () => {
@@ -2236,6 +2236,267 @@ describe('RedBlackTree', () => {
         }
         tree.clear();
         expect(tree.print()).toBe('');
+      });
+    });
+  });
+
+  describe('пункт 9: static API', () => {
+    describe('пункт 9.1: RBTreeNode.isNodeBlack', () => {
+      it('null → true (null считается чёрным — п.5.4)', () => {
+        expect(RBTreeNode.isNodeBlack(null)).toBe(true);
+      });
+
+      it('чёрный узел → true', () => {
+        expect(RBTreeNode.isNodeBlack(new RBTreeNode(10, 'black'))).toBe(true);
+      });
+
+      it('красный узел → false', () => {
+        expect(RBTreeNode.isNodeBlack(new RBTreeNode(10, 'red'))).toBe(false);
+      });
+
+      it('узел с красными и чёрными детьми: сам определяется по своему цвету, не по детям', () => {
+        const blackWithRedChildren = new RBTreeNode(
+          10,
+          'black',
+          new RBTreeNode(5, 'red'),
+          new RBTreeNode(15, 'red'),
+        );
+        expect(RBTreeNode.isNodeBlack(blackWithRedChildren)).toBe(true);
+
+        const redWithBlackChildren = new RBTreeNode(
+          10,
+          'red',
+          new RBTreeNode(5, 'black'),
+          new RBTreeNode(15, 'black'),
+        );
+        expect(RBTreeNode.isNodeBlack(redWithBlackChildren)).toBe(false);
+      });
+    });
+
+    describe('пункт 9.2: RBTree.inorder — через mock', () => {
+      it('null → true, колбэк не вызывается ни разу', () => {
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.inorder(null, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(0);
+        expect(cb.mock.calls).toEqual([]);
+      });
+
+      it('одиночный узел → ровно один вызов с этим узлом', () => {
+        const node = new RBTreeNode(10, 'black');
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.inorder(node, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(1);
+        expect(cb).toHaveBeenCalledWith(node);
+        expect(cb.mock.calls[0]![0]).toBe(node);
+        expect(cb.mock.calls[0]![0].value).toBe(10);
+      });
+
+      it('порядок L→N→R: 5 вызовов ровно в этом порядке, каждый — с конкретным узлом', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'red');
+        root.right = new RBTreeNode(15, 'red');
+        root.left.left = new RBTreeNode(2, 'black');
+        root.left.right = new RBTreeNode(7, 'black');
+
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.inorder(root, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(5);
+
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([2, 5, 7, 10, 15]);
+
+        expect(cb.mock.calls[0]![0]).toBe(root.left!.left!);
+        expect(cb.mock.calls[1]![0]).toBe(root.left!);
+        expect(cb.mock.calls[2]![0]).toBe(root.left!.right!);
+        expect(cb.mock.calls[3]![0]).toBe(root);
+        expect(cb.mock.calls[4]![0]).toBe(root.right!);
+      });
+
+      it('false из колбэка → ровно 2 вызова (2 и 5), затем стоп; возвращает false', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'red');
+        root.right = new RBTreeNode(15, 'red');
+        root.left.left = new RBTreeNode(2, 'black');
+        root.left.right = new RBTreeNode(7, 'black');
+
+        const cb = mock((node: RBTreeNode<number>) => node.value !== 5);
+        const result = RBTree.inorder(root, cb);
+
+        expect(result).toBe(false);
+        expect(cb).toHaveBeenCalledTimes(2);
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([2, 5]);
+        expect(cb.mock.calls[0]![0]).toBe(root.left!.left!);
+        expect(cb.mock.calls[1]![0]).toBe(root.left!);
+
+        expect(cb.mock.calls.some((call) => call[0] === root.left!.right!)).toBe(false);
+        expect(cb.mock.calls.some((call) => call[0] === root)).toBe(false);
+        expect(cb.mock.calls.some((call) => call[0] === root.right!)).toBe(false);
+      });
+
+      it('начинает обход с переданного узла (не с root дерева)', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'black');
+        root.right = new RBTreeNode(20, 'black');
+
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        RBTree.inorder(root.right, cb);
+
+        expect(cb).toHaveBeenCalledTimes(1);
+        expect(cb.mock.calls[0]![0]).toBe(root.right);
+        expect(cb.mock.calls[0]![0].value).toBe(20);
+      });
+    });
+
+    describe('пункт 9.3: RBTree.bfs — через mock', () => {
+      it('null → true, колбэк не вызывается ни разу', () => {
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.bfs(null, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(0);
+        expect(cb.mock.calls).toEqual([]);
+      });
+
+      it('уровневый порядок слева направо: 6 вызовов, порядок [10, 5, 15, 2, 7, 20]', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'black');
+        root.right = new RBTreeNode(15, 'black');
+        root.left.left = new RBTreeNode(2, 'red');
+        root.left.right = new RBTreeNode(7, 'red');
+        root.right.right = new RBTreeNode(20, 'red');
+
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.bfs(root, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(6);
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([10, 5, 15, 2, 7, 20]);
+
+        expect(cb.mock.calls[0]![0]).toBe(root);
+        expect(cb.mock.calls[1]![0]).toBe(root.left);
+        expect(cb.mock.calls[2]![0]).toBe(root.right);
+        expect(cb.mock.calls[3]![0]).toBe(root.left!.left);
+        expect(cb.mock.calls[4]![0]).toBe(root.left!.right);
+        expect(cb.mock.calls[5]![0]).toBe(root.right!.right);
+      });
+
+      it('false из колбэка на 15 → ровно 3 вызова [10, 5, 15], стоп; возвращает false', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'black');
+        root.right = new RBTreeNode(15, 'black');
+        root.left.left = new RBTreeNode(2, 'red');
+        root.left.right = new RBTreeNode(7, 'red');
+
+        const cb = mock((node: RBTreeNode<number>) => node.value !== 15);
+        const result = RBTree.bfs(root, cb);
+
+        expect(result).toBe(false);
+        expect(cb).toHaveBeenCalledTimes(3);
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([10, 5, 15]);
+        expect(cb.mock.calls[0]![0]).toBe(root);
+        expect(cb.mock.calls[1]![0]).toBe(root.left);
+        expect(cb.mock.calls[2]![0]).toBe(root.right);
+      });
+
+      it('явный queue: обход начинается с корня, а после его обработки продолжается с переданных узлов', () => {
+        const extra = new RBTreeNode(99, 'red');
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'black');
+
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.bfs(root, cb, [extra]);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(3);
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([10, 99, 5]);
+        expect(cb.mock.calls[0]![0]).toBe(root);
+        expect(cb.mock.calls[1]![0]).toBe(extra);
+        expect(cb.mock.calls[2]![0]).toBe(root.left);
+      });
+
+      it('начинает обход с переданного узла (не с root дерева)', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'black');
+        root.right = new RBTreeNode(15, 'black');
+
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        RBTree.bfs(root.right, cb);
+
+        expect(cb).toHaveBeenCalledTimes(1);
+        expect(cb.mock.calls[0]![0]).toBe(root.right);
+        expect(cb.mock.calls[0]![0].value).toBe(15);
+      });
+    });
+
+    describe('пункт 9.4: RBTree.preorder (regression guard внутреннего helper) — через mock', () => {
+      it('null → true, колбэк не вызывается ни разу', () => {
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.preorder(null, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(0);
+        expect(cb.mock.calls).toEqual([]);
+      });
+
+      it('одиночный узел → ровно один вызов с этим узлом', () => {
+        const node = new RBTreeNode(10, 'black');
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.preorder(node, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(1);
+        expect(cb.mock.calls[0]![0]).toBe(node);
+      });
+
+      it('порядок N→L→R: 5 вызовов, порядок [10, 5, 2, 7, 15]', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'red');
+        root.right = new RBTreeNode(15, 'red');
+        root.left.left = new RBTreeNode(2, 'black');
+        root.left.right = new RBTreeNode(7, 'black');
+
+        const cb = mock((_node: RBTreeNode<number>) => true);
+        const result = RBTree.preorder(root, cb);
+
+        expect(result).toBe(true);
+        expect(cb).toHaveBeenCalledTimes(5);
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([10, 5, 2, 7, 15]);
+
+        expect(cb.mock.calls[0]![0]).toBe(root);
+        expect(cb.mock.calls[1]![0]).toBe(root.left);
+        expect(cb.mock.calls[2]![0]).toBe(root.left!.left);
+        expect(cb.mock.calls[3]![0]).toBe(root.left!.right);
+        expect(cb.mock.calls[4]![0]).toBe(root.right);
+      });
+
+      it('false из колбэка на 5 → ровно 2 вызова [10, 5], стоп; возвращает false', () => {
+        const root = new RBTreeNode(10, 'black');
+        root.left = new RBTreeNode(5, 'red');
+        root.right = new RBTreeNode(15, 'red');
+        root.left.left = new RBTreeNode(2, 'black');
+        root.left.right = new RBTreeNode(7, 'black');
+
+        const cb = mock((node: RBTreeNode<number>) => node.value !== 5);
+        const result = RBTree.preorder(root, cb);
+
+        expect(result).toBe(false);
+        expect(cb).toHaveBeenCalledTimes(2);
+        expect(cb.mock.calls.map((call) => call[0].value)).toEqual([10, 5]);
+        expect(cb.mock.calls[0]![0]).toBe(root);
+        expect(cb.mock.calls[1]![0]).toBe(root.left);
+      });
+
+      it('isValidRedBlackTree опирается на preorder: испорченное вручную дерево ловится', () => {
+        const tree = new RBTree<number>();
+        tree.root = new RBTreeNode(10, 'red');
+        tree.root.left = new RBTreeNode(5, 'red');
+        tree.root.right = new RBTreeNode(15, 'black');
+        expect(tree.isValidRedBlackTree()).toBe(false);
       });
     });
   });
