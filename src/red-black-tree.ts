@@ -498,4 +498,16 @@ export class RBTree<T> {
   clear() {
     this.root = null;
   }
+
+  *#inorderValues(node: RBTreeNode<T> | null): Generator<T> {
+    if (node === null) return;
+
+    yield* this.#inorderValues(node.left);
+    yield node.value;
+    yield* this.#inorderValues(node.right);
+  }
+
+  *[Symbol.iterator]() {
+    yield* this.#inorderValues(this.root);
+  }
 }

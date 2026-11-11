@@ -1929,4 +1929,120 @@ describe('RedBlackTree', () => {
       expect(tree.isValidRedBlackTree()).toBe(true);
     });
   });
+
+  describe('пункт 8.3: Symbol.iterator — итератор по значениям в порядке inOrder', () => {
+    it('пустое дерево: [...tree] === [], for...of не выполняется ни разу', () => {
+      const tree = new RBTree<number>();
+      expect([...tree]).toEqual([]);
+
+      let calls = 0;
+      for (const _ of tree) {
+        calls++;
+      }
+      expect(calls).toBe(0);
+    });
+
+    it('один элемент: [...tree] === [10]', () => {
+      const tree = new RBTree<number>();
+      tree.insert(10);
+      expect([...tree]).toEqual([10]);
+    });
+
+    it('несколько элементов: [...tree] === значения по возрастанию (inOrder) для дефолтного компаратора', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20, 7, 12, 17, 3, 8]) {
+        tree.insert(v);
+      }
+      expect([...tree]).toEqual([1, 3, 5, 7, 8, 10, 12, 15, 17, 20]);
+    });
+
+    it('for...of перебирает все значения в порядке inOrder', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+
+      const seen: number[] = [];
+      for (const v of tree) {
+        seen.push(v);
+      }
+      expect(seen).toEqual([1, 5, 10, 15, 20]);
+    });
+
+    it('Array.from(tree) работает так же, как [...tree]', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      expect(Array.from(tree)).toEqual([1, 5, 10, 15, 20]);
+    });
+
+    it('каждый вызов [Symbol.iterator]() даёт независимый итератор', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+
+      const it1 = tree[Symbol.iterator]();
+      const it2 = tree[Symbol.iterator]();
+
+      const a = it1.next();
+      expect(a.done).toBe(false);
+      expect(a.value).toBe(5);
+
+      const b = it2.next();
+      expect(b.done).toBe(false);
+      expect(b.value).toBe(5);
+
+      const a2 = it1.next();
+      expect(a2.done).toBe(false);
+      expect(a2.value).toBe(10);
+
+      const b2 = it2.next();
+      expect(b2.done).toBe(false);
+      expect(b2.value).toBe(10);
+    });
+
+    it('после исчерпания итератор возвращает done === true', () => {
+      const tree = new RBTree<number>();
+      tree.insert(10);
+
+      const it = tree[Symbol.iterator]();
+      expect(it.next()).toEqual({ value: 10, done: false });
+      const end = it.next();
+      expect(end.done).toBe(true);
+    });
+
+    it('после clear() — пустой массив', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+      tree.clear();
+      expect([...tree]).toEqual([]);
+    });
+
+    it('отражает актуальное состояние после insert / delete', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+      expect([...tree]).toEqual([5, 10, 15]);
+
+      tree.delete(10);
+      expect([...tree]).toEqual([5, 15]);
+
+      tree.insert(7);
+      expect([...tree]).toEqual([5, 7, 15]);
+    });
+
+    it('кастомный reverse-компаратор: порядок inOrder даёт убывание по значению', () => {
+      const reverse = (a: number, b: number) => b - a;
+      const tree = new RBTree<number>(reverse);
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      expect([...tree]).toEqual([20, 15, 10, 5, 1]);
+    });
+  });
 });
