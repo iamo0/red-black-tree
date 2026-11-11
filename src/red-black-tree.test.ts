@@ -1789,4 +1789,144 @@ describe('RedBlackTree', () => {
       expect(tree.max()).toBeNull();
     });
   });
+
+  describe('пункт 8.2: clear — очистка дерева', () => {
+    it('на пустом дереве: clear() не падает, root остаётся null, size() === 0, isEmpty() === true', () => {
+      const tree = new RBTree<number>();
+      expect(() => tree.clear()).not.toThrow();
+      expect(tree.root).toBeNull();
+      expect(tree.size()).toBe(0);
+      expect(tree.isEmpty()).toBe(true);
+    });
+
+    it('после clear на непустом дереве: root === null, size() === 0, isEmpty() === true', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      expect(tree.isEmpty()).toBe(false);
+
+      tree.clear();
+
+      expect(tree.root).toBeNull();
+      expect(tree.size()).toBe(0);
+      expect(tree.isEmpty()).toBe(true);
+    });
+
+    it('после clear: min() === null, max() === null, isValidRedBlackTree() === true', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+
+      tree.clear();
+
+      expect(tree.min()).toBeNull();
+      expect(tree.max()).toBeNull();
+      expect(tree.isValidRedBlackTree()).toBe(true);
+    });
+
+    it('после clear: find возвращает null, has возвращает false', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+
+      tree.clear();
+
+      expect(tree.find(10)).toBeNull();
+      expect(tree.find(5)).toBeNull();
+      expect(tree.has(10)).toBe(false);
+      expect(tree.has(5)).toBe(false);
+    });
+
+    it('после clear: inOrder и bfs не вызывают колбэк', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+
+      tree.clear();
+
+      let inOrderCalls = 0;
+      let bfsCalls = 0;
+
+      expect(tree.inOrder(() => {
+        inOrderCalls++;
+        return true;
+      })).toBe(true);
+      expect(tree.bfs(() => {
+        bfsCalls++;
+        return true;
+      })).toBe(true);
+
+      expect(inOrderCalls).toBe(0);
+      expect(bfsCalls).toBe(0);
+    });
+
+    it('clear можно вызывать несколько раз подряд без ошибок', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+
+      expect(() => {
+        tree.clear();
+        tree.clear();
+        tree.clear();
+      }).not.toThrow();
+
+      expect(tree.root).toBeNull();
+      expect(tree.isEmpty()).toBe(true);
+    });
+
+    it('после clear можно снова insert, и дерево работает', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+      tree.clear();
+
+      tree.insert(42);
+      expect(tree.size()).toBe(1);
+      expect(tree.isEmpty()).toBe(false);
+      expect(tree.root).not.toBeNull();
+      expect(tree.root!.value).toBe(42);
+      expect(tree.root!.color).toBe('black');
+      expect(tree.min()).toBe(42);
+      expect(tree.max()).toBe(42);
+      expect(tree.isValidRedBlackTree()).toBe(true);
+
+      tree.insert(7);
+      tree.insert(99);
+      expect(tree.size()).toBe(3);
+      expect(tree.min()).toBe(7);
+      expect(tree.max()).toBe(99);
+      expect(tree.isValidRedBlackTree()).toBe(true);
+    });
+
+    it('clear не меняет компаратор: reverse-компаратор продолжает работать после clear', () => {
+      const reverse = (a: number, b: number) => b - a;
+      const tree = new RBTree<number>(reverse);
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+
+      tree.clear();
+      expect(tree.comparator).toBe(reverse);
+
+      tree.insert(10);
+      tree.insert(5);
+      tree.insert(15);
+
+      expect(tree.root!.value).toBe(10);
+      expect(tree.root!.left).not.toBeNull();
+      expect(tree.root!.left!.value).toBe(15);
+      expect(tree.root!.right).not.toBeNull();
+      expect(tree.root!.right!.value).toBe(5);
+      expect(tree.min()).toBe(15);
+      expect(tree.max()).toBe(5);
+      expect(tree.isValidRedBlackTree()).toBe(true);
+    });
+  });
 });

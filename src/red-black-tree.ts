@@ -494,4 +494,8 @@ export class RBTree<T> {
 
     return this.max(node.right);
   }
+
+  clear() {
+    this.root = null;
+  }
 }
