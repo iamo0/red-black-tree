@@ -1728,4 +1728,65 @@ describe('RedBlackTree', () => {
       }
     });
   });
+
+  describe('пункт 8.1: min / max — крайние значения по компаратору', () => {
+    it('пустое дерево: min() === null, max() === null', () => {
+      const tree = new RBTree<number>();
+      expect(tree.min()).toBeNull();
+      expect(tree.max()).toBeNull();
+    });
+
+    it('один элемент: min() === max() === этот элемент', () => {
+      const tree = new RBTree<number>();
+      tree.insert(10);
+      expect(tree.min()).toBe(10);
+      expect(tree.max()).toBe(10);
+    });
+
+    it('несколько элементов через insert: min = наименьший, max = наибольший', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20, 7, 12, 17, 3, 8]) {
+        tree.insert(v);
+      }
+      expect(tree.min()).toBe(1);
+      expect(tree.max()).toBe(20);
+    });
+
+    it('после удалений min / max пересчитываются', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      expect(tree.min()).toBe(1);
+      expect(tree.max()).toBe(20);
+
+      expect(tree.delete(1)).toBe(true);
+      expect(tree.min()).toBe(5);
+
+      expect(tree.delete(20)).toBe(true);
+      expect(tree.max()).toBe(15);
+    });
+
+    it('кастомный обратный компаратор: min() — по компаратору (наибольший по значению), max() — наименьший', () => {
+      const reverse = (a: number, b: number) => b - a;
+      const tree = new RBTree<number>(reverse);
+      for (const v of [10, 5, 15, 1, 20]) {
+        tree.insert(v);
+      }
+      expect(tree.min()).toBe(20);
+      expect(tree.max()).toBe(1);
+    });
+
+    it('после удаления всех элементов min() === null, max() === null', () => {
+      const tree = new RBTree<number>();
+      for (const v of [10, 5, 15]) {
+        tree.insert(v);
+      }
+      for (const v of [10, 5, 15]) {
+        expect(tree.delete(v)).toBe(true);
+      }
+      expect(tree.min()).toBeNull();
+      expect(tree.max()).toBeNull();
+    });
+  });
 });

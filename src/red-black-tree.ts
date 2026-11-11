@@ -470,4 +470,28 @@ export class RBTree<T> {
   isEmpty() {
     return this.root === null;
   }
+
+  min(node = this.root): T | null {
+    if (node === null) {
+      return null;
+    }
+
+    if (node.left === null) {
+      return node.value;
+    }
+
+    return this.min(node.left);
+  }
+
+  max(node = this.root): T | null {
+    if (node === null) {
+      return null;
+    }
+
+    if (node.right === null) {
+      return node.value;
+    }
+
+    return this.max(node.right);
+  }
 }
