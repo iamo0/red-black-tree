@@ -1,4 +1,4 @@
-type RBTreeNodeColor = "black" | "red";
+export type RBTreeNodeColor = "black" | "red";
 
 export class RBTreeNode<T> {
   value: T
