@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "bun test",
-    "bench": "bun test ./**/*.bench.ts"
+    "bench": "bun test ./**/*.bench.ts",
+    "bench:save": "BENCH_SAVE=1 bun test ./**/*.bench.ts"
   },
   "author": "",
   "license": "ISC",
