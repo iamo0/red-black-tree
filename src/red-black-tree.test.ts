@@ -134,6 +134,22 @@ describe('RedBlackTree', () => {
       expect(seen).toEqual([10, 5, 15, 2, 7, 20, 1, 17]);
       expect(result).toBe(true);
     });
+
+    it('итеративный BFS сохраняет порядок обхода и ранний выход на большом дереве', () => {
+      const tree = new RBTree<number>();
+      for (let i = 0; i < 4095; i++) {
+        tree.insert(i);
+      }
+
+      const visited: number[] = [];
+      const result = tree.bfs((node) => {
+        visited.push(node.value);
+        return visited.length < 37;
+      });
+      expect(result).toBe(false);
+      expect(visited).toHaveLength(37);
+      expect(new Set(visited).size).toBe(37);
+    });
   });
 
   describe('пункт 2.4: bfs поддерживает ранний выход', () => {
@@ -1596,6 +1612,58 @@ describe('RedBlackTree', () => {
 
       expect(tree.root).toBeNull();
     });
+
+    it('случайные последовательности insert/delete сохраняют содержимое и все инварианты после каждой операции', () => {
+      // Детерминированный PRNG: тест воспроизводим при любом запуске.
+      let state = 0x12345678;
+      const random = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 0x100000000;
+      };
+
+      const tree = new RBTree<number>();
+      const expected = new Set<number>();
+
+      for (let i = 0; i < 2500; i++) {
+        const value = Math.floor(random() * 200);
+
+        if (random() < 0.52) {
+          tree.insert(value);
+          expected.add(value);
+        } else {
+          expect(tree.delete(value)).toBe(expected.delete(value));
+        }
+
+        expect(tree.isValidRedBlackTree()).toBe(true);
+        expect([...tree]).toEqual([...expected].sort((a, b) => a - b));
+        expect(tree.size()).toBe(expected.size);
+      }
+    });
+
+    it('многократные циклы удаления и повторной вставки сохраняют валидность', () => {
+      const tree = new RBTree<number>();
+      for (let round = 0; round < 40; round++) {
+        const values = Array.from({ length: 60 }, (_, i) => i + round * 100);
+
+        // Перемешиваем значения с фиксированным seed.
+        for (let i = values.length - 1; i > 0; i--) {
+          const j = (i * 17 + round * 13) % (i + 1);
+          [values[i], values[j]] = [values[j]!, values[i]!];
+        }
+
+        for (const value of values) {
+          tree.insert(value);
+          expect(tree.isValidRedBlackTree()).toBe(true);
+        }
+
+        for (const value of values) {
+          expect(tree.delete(value)).toBe(true);
+          expect(tree.isValidRedBlackTree()).toBe(true);
+        }
+
+        expect(tree.isEmpty()).toBe(true);
+      }
+    });
   });
 
   describe('пункт 7.1: isValidRedBlackTree — проверка инвариантов КЧ-дерева (5.1–5.4)', () => {
@@ -1640,6 +1708,13 @@ describe('RedBlackTree', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(10, 'black');
       tree.root.left = new RBTreeNode(5, 'black');
+      expect(tree.isValidRedBlackTree()).toBe(false);
+    });
+
+    it('isValidRedBlackTree отклоняет дерево с нарушенным BST-порядком', () => {
+      const tree = new RBTree<number>();
+      tree.root = new RBTreeNode(10, 'black');
+      tree.root.left = new RBTreeNode(15, 'red');
       expect(tree.isValidRedBlackTree()).toBe(false);
     });
   });
