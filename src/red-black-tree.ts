@@ -250,7 +250,7 @@ export class RBTree<T> {
     this.#insert(value, this.root, []);
   }
 
-  #getSuccessor(node: RBTreeNode<T>, trace: (RBTreeNode<T> | null)[] = []): [(RBTreeNode<T> | null), (RBTreeNode<T> | null)[]] {
+  #getSuccessor(node: RBTreeNode<T>, trace: RBTreeNode<T>[] = []): [(RBTreeNode<T> | null), RBTreeNode<T>[]] {
     let successor = node.right;
     while (successor !== null && successor.left !== null) {
       trace.push(successor);
@@ -259,43 +259,7 @@ export class RBTree<T> {
     return [successor, trace];
   }
 
-  #findParent(target: RBTreeNode<T>): RBTreeNode<T> | null {
-    if (this.root === null || this.root === target) {
-      return null;
-    }
-
-    const stack: Array<[RBTreeNode<T>, RBTreeNode<T>]> = [];
-
-    if (this.root.left !== null) {
-      stack.push([this.root.left, this.root]);
-    }
-
-    if (this.root.right !== null) {
-      stack.push([this.root.right, this.root]);
-    }
-
-    while (stack.length > 0) {
-      const [node, parent] = stack.pop()!;
-
-      if (node === target) {
-        return parent;
-      }
-
-      if (node.left !== null) {
-        stack.push([node.left, node]);
-      }
-
-      if (node.right !== null) {
-        stack.push([node.right, node]);
-      }
-    }
-
-    return null;
-  }
-
-  #transplant(oldNode: RBTreeNode<T>, newNode: RBTreeNode<T> | null) {
-    const parent = this.#findParent(oldNode);
-
+  #transplant(oldNode: RBTreeNode<T>, newNode: RBTreeNode<T> | null, parent: RBTreeNode<T> | null) {
     if (parent === null) {
       this.root = newNode;
     } else if (parent.left === oldNode) {
@@ -305,20 +269,12 @@ export class RBTree<T> {
     }
   }
 
-  #minimumNode(node: RBTreeNode<T>): RBTreeNode<T> {
-    let current = node;
-
-    while (current.left !== null) {
-      current = current.left;
-    }
-
-    return current;
-  }
-
-  #deleteFixup(node: RBTreeNode<T> | null, parent: RBTreeNode<T> | null, nodeIsLeft: boolean) {
-    // node может быть null: его позиция хранится отдельно через parent/nodeIsLeft.
+  #deleteFixup(node: RBTreeNode<T> | null, trace: RBTreeNode<T>[], nodeIsLeft: boolean) {
+    // node может быть null: его позиция хранится отдельно через trace (последний элемент — родитель) и nodeIsLeft.
     while (node !== this.root && RBTreeNode.isNodeBlack(node)) {
-      if (parent === null) {
+      const parent = trace[trace.length - 1];
+
+      if (parent === undefined) {
         break;
       }
 
@@ -329,7 +285,10 @@ export class RBTree<T> {
         if (!RBTreeNode.isNodeBlack(sibling)) {
           sibling!.color = "black";
           parent.color = "red";
-          this.#rotateLeft(parent, this.#findParent(parent));
+          this.#rotateLeft(parent, trace[trace.length - 2] ?? null);
+          // После поворота брат стал родителем parent: вставляем его в trace перед parent,
+          // иначе ссылка на дедушку протухнет.
+          trace = [...trace.slice(0, -1), sibling!, parent];
           sibling = parent.right;
         }
 
@@ -342,8 +301,9 @@ export class RBTree<T> {
             sibling.color = "red";
           }
           node = parent;
-          parent = this.#findParent(node);
-          nodeIsLeft = parent !== null && parent.left === node;
+          trace = trace.slice(0, -1);
+          const grandparent = trace[trace.length - 1] ?? null;
+          nodeIsLeft = grandparent !== null && grandparent.left === node;
         } else {
           // case 3: дальний ребёнок чёрный — сначала получаем случай 4.
           if (RBTreeNode.isNodeBlack(sibling.right)) {
@@ -364,10 +324,10 @@ export class RBTree<T> {
               sibling.right.color = "black";
             }
 
-            this.#rotateLeft(parent, this.#findParent(parent));
+            this.#rotateLeft(parent, trace[trace.length - 2] ?? null);
           }
           node = this.root;
-          parent = null;
+          trace = [];
         }
       } else {
         let sibling = parent.left;
@@ -376,7 +336,8 @@ export class RBTree<T> {
         if (!RBTreeNode.isNodeBlack(sibling)) {
           sibling!.color = "black";
           parent.color = "red";
-          this.#rotateRight(parent, this.#findParent(parent));
+          this.#rotateRight(parent, trace[trace.length - 2] ?? null);
+          trace = [...trace.slice(0, -1), sibling!, parent];
           sibling = parent.left;
         }
 
@@ -388,8 +349,9 @@ export class RBTree<T> {
             sibling.color = "red";
           }
           node = parent;
-          parent = this.#findParent(node);
-          nodeIsLeft = parent !== null && parent.left === node;
+          trace = trace.slice(0, -1);
+          const grandparent = trace[trace.length - 1] ?? null;
+          nodeIsLeft = grandparent !== null && grandparent.left === node;
         } else {
           if (RBTreeNode.isNodeBlack(sibling.left)) {
             if (sibling.right !== null) {
@@ -408,10 +370,10 @@ export class RBTree<T> {
               sibling.left.color = "black";
             }
 
-            this.#rotateRight(parent, this.#findParent(parent));
+            this.#rotateRight(parent, trace[trace.length - 2] ?? null);
           }
           node = this.root;
-          parent = null;
+          trace = [];
         }
       }
     }
@@ -422,65 +384,59 @@ export class RBTree<T> {
   }
 
   delete(value: T): boolean {
-    const [target] = this.#find(value);
+    const [target, findTrace] = this.#find(value);
     if (target === null) {
       return false;
     }
 
-    let removed = target;
-    let removedColor = removed.color;
+    // trace — предки target от корня (последний элемент findTrace — сам target — отбрасываем).
+    const trace = findTrace.slice(0, -1) as RBTreeNode<T>[];
+    const parent = trace[trace.length - 1] ?? null;
+
+    let removedColor = target.color;
     let fixNode: RBTreeNode<T> | null;
-    let fixParent: RBTreeNode<T> | null;
+    let fixTrace: RBTreeNode<T>[];
     let fixIsLeft: boolean;
 
     if (target.left === null) {
       fixNode = target.right;
-      fixParent = this.#findParent(target);
-      fixIsLeft = fixParent !== null && fixParent.left === target;
-      this.#transplant(target, target.right);
-      if (fixNode !== null) {
-        fixParent = this.#findParent(fixNode);
-        fixIsLeft = fixParent !== null && fixParent.left === fixNode;
-      }
+      fixTrace = trace;
+      fixIsLeft = parent !== null && parent.left === target;
+      this.#transplant(target, target.right, parent);
     } else if (target.right === null) {
       fixNode = target.left;
-      fixParent = this.#findParent(target);
-      fixIsLeft = fixParent !== null && fixParent.left === target;
-      this.#transplant(target, target.left);
-      if (fixNode !== null) {
-        fixParent = this.#findParent(fixNode);
-        fixIsLeft = fixParent !== null && fixParent.left === fixNode;
-      }
+      fixTrace = trace;
+      fixIsLeft = parent !== null && parent.left === target;
+      this.#transplant(target, target.left, parent);
     } else {
-      removed = this.#minimumNode(target.right);
-      removedColor = removed.color;
-      fixNode = removed.right;
-      const removedParent = this.#findParent(removed);
+      const [removed, successorTrace] = this.#getSuccessor(target, [...trace, target]);
+      const removedParent = successorTrace[successorTrace.length - 1]!;
+      removedColor = removed!.color;
+      fixNode = removed!.right;
 
       if (removedParent === target) {
-        fixParent = removed;
+        // removed — правый ребёнок target: после замены fixNode остаётся его правым ребёнком.
+        fixTrace = [...trace, removed!];
         fixIsLeft = false;
       } else {
-        fixParent = removedParent;
-        fixIsLeft = removedParent !== null && removedParent.left === removed;
-        this.#transplant(removed, removed.right);
-        removed.right = target.right;
+        // removed — левый ребёнок removedParent: после замены на его месте окажется fixNode.
+        // Путь к нему: предки target, затем removed (на месте target), затем цепочка от target.right.
+        fixTrace = [...trace, removed!, ...successorTrace.slice(trace.length + 1)];
+        fixIsLeft = true;
+        this.#transplant(removed!, removed!.right, removedParent);
+        removed!.right = target.right;
       }
 
-      this.#transplant(target, removed);
-      removed.left = target.left;
-      removed.color = target.color;
-      if (fixNode !== null) {
-        fixParent = this.#findParent(fixNode);
-        fixIsLeft = fixParent !== null && fixParent.left === fixNode;
-      }
+      this.#transplant(target, removed, parent);
+      removed!.left = target.left;
+      removed!.color = target.color;
     }
 
     if (removedColor === "black") {
       if (fixNode !== null && !RBTreeNode.isNodeBlack(fixNode)) {
         fixNode.color = "black";
       } else {
-        this.#deleteFixup(fixNode, fixParent, fixIsLeft);
+        this.#deleteFixup(fixNode, fixTrace, fixIsLeft);
       }
     }
     return true;
