@@ -1,27 +1,12 @@
 import { describe, it, expect } from 'bun:test';
 import { RBTree, RBTreeNode } from './red-black-tree';
+import { filled, shuffled } from './test-helpers';
 
 const SIZES = [1_000, 10_000, 100_000];
 
 const round = (x: number) => Number(x.toFixed(2));
 // Для красно-чёрного дерева высота не превышает 2·log2(n+1); поиск по дереву — не больше высоты сравнений.
 const maxHeight = (n: number) => 2 * Math.log2(n + 1);
-
-// Детерминированный ГПСЧ: одинаковые данные при каждом запуске, поэтому снэпшот стабилен.
-function makeRng(seed: number) {
-  let s = seed >>> 0;
-  return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
-}
-
-function shuffled(n: number, seed = 1): number[] {
-  const rnd = makeRng(seed);
-  const a = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-}
 
 function createCountingComparator() {
   const counter = {
@@ -35,12 +20,6 @@ function createCountingComparator() {
     },
   };
   return counter;
-}
-
-function filled(keys: number[], cmp: (a: number, b: number) => number) {
-  const tree = new RBTree<number>(cmp);
-  for (const k of keys) tree.insert(k);
-  return tree;
 }
 
 // Высота = число узлов на самом длинном пути от корня до листа.
