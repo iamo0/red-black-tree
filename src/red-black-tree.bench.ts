@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { RBTree } from './red-black-tree';
-import { filled, makeRng, shuffled } from './test-helpers';
+import { filled, makeRng, numCmp, shuffled } from './test-helpers';
 
 const SIZES = [1_000, 10_000, 100_000];
 const WARMUP = 3;
@@ -41,8 +41,6 @@ const percent = (now: number, before: number) => {
   const text = `${rounded > 0 ? '+' : ''}${rounded}%`;
   return Math.abs(delta) <= NOISE ? text : `${text}, ${delta > 0 ? 'slower' : 'faster'}`;
 };
-
-const numCmp = (a: number, b: number) => a - b;
 
 type Timed = () => number;
 type Setup = () => Timed;

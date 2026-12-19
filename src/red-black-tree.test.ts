@@ -1,5 +1,12 @@
 import { describe, it, expect, mock } from 'bun:test';
 import { RBTree, RBTreeNode } from './red-black-tree';
+import {
+  blackHeight,
+  isBlackHeightConsistent,
+  redRedViolations,
+  inOrderValues,
+  assertInvariants,
+} from './test-helpers';
 
 describe('RedBlackTree', () => {
   describe('RBTreeNode export', () => {
@@ -560,22 +567,6 @@ describe('RedBlackTree', () => {
   });
 
   describe('invariant: no two reds in a row', () => {
-    function redRedViolations(tree: RBTree<number>): string[] {
-      const violations: string[] = [];
-      tree.inOrder((node) => {
-        if (node.color === 'red') {
-          if (node.left !== null && node.left.color === 'red') {
-            violations.push(`${node.value}(R)→${node.left.value}(R)`);
-          }
-          if (node.right !== null && node.right.color === 'red') {
-            violations.push(`${node.value}(R)→${node.right.value}(R)`);
-          }
-        }
-        return true;
-      });
-      return violations;
-    }
-
     it('after each insert in the ascending sequence 1..10 there are no two reds in a row', () => {
       const tree = new RBTree<number>();
       for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
@@ -615,20 +606,6 @@ describe('RedBlackTree', () => {
   });
 
   describe('invariant: black height (null is black)', () => {
-    function blackHeight(node: RBTreeNode<number> | null): number {
-      if (node === null) return 1;
-      const lh = blackHeight(node.left);
-      if (lh < 0) return -1;
-      const rh = blackHeight(node.right);
-      if (rh < 0) return -1;
-      if (lh !== rh) return -1;
-      return lh + (node.color === 'black' ? 1 : 0);
-    }
-
-    function isConsistent(tree: RBTree<number>): boolean {
-      return blackHeight(tree.root) >= 0;
-    }
-
     it('helper sanity: a single black root [10] yields bh = 2 (10 + null)', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
@@ -644,7 +621,7 @@ describe('RedBlackTree', () => {
       const tree = new RBTree<number>();
       for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
         tree.insert(v);
-        expect(isConsistent(tree)).toBe(true);
+        expect(isBlackHeightConsistent(tree)).toBe(true);
       }
     });
 
@@ -652,7 +629,7 @@ describe('RedBlackTree', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
         tree.insert(v);
-        expect(isConsistent(tree)).toBe(true);
+        expect(isBlackHeightConsistent(tree)).toBe(true);
       }
     });
 
@@ -660,7 +637,7 @@ describe('RedBlackTree', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20]) {
         tree.insert(v);
-        expect(isConsistent(tree)).toBe(true);
+        expect(isBlackHeightConsistent(tree)).toBe(true);
       }
     });
   });
@@ -1509,54 +1486,6 @@ describe('RedBlackTree', () => {
   });
 
   describe('delete: invariants preserved', () => {
-    function blackHeight(node: RBTreeNode<number> | null): number {
-      if (node === null) return 1;
-      const lh = blackHeight(node.left);
-      if (lh < 0) return -1;
-      const rh = blackHeight(node.right);
-      if (rh < 0) return -1;
-      if (lh !== rh) return -1;
-      return lh + (node.color === 'black' ? 1 : 0);
-    }
-
-    function redRedViolations(tree: RBTree<number>): string[] {
-      const violations: string[] = [];
-      tree.inOrder((node) => {
-        if (node.color === 'red') {
-          if (node.left !== null && node.left.color === 'red') {
-            violations.push(`${node.value}(R)→${node.left.value}(R)`);
-          }
-          if (node.right !== null && node.right.color === 'red') {
-            violations.push(`${node.value}(R)→${node.right.value}(R)`);
-          }
-        }
-        return true;
-      });
-      return violations;
-    }
-
-    function inOrderValues(tree: RBTree<number>): number[] {
-      const values: number[] = [];
-      tree.inOrder((node) => {
-        values.push(node.value);
-        return true;
-      });
-      return values;
-    }
-
-    function assertInvariants(tree: RBTree<number>) {
-      if (tree.root !== null) {
-        expect(tree.root.color).toBe('black');
-      }
-
-      expect(redRedViolations(tree)).toEqual([]);
-      expect(blackHeight(tree.root)).toBeGreaterThanOrEqual(1);
-
-      const values = inOrderValues(tree);
-      const sorted = [...values].sort((a, b) => a - b);
-      expect(values).toEqual(sorted);
-    }
-
     it('after each delete(15, 5, 1, 20, 10, 0, 25, 12, 18, 17) on a tree built from insert([10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) the invariants are preserved and the length decreased by 1', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {

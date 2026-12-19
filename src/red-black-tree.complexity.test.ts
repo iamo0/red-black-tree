@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test';
-import { RBTree, RBTreeNode } from './red-black-tree';
-import { filled, shuffled } from './test-helpers';
+import { RBTree } from './red-black-tree';
+import { filled, numCmp, shuffled, treeHeight } from './test-helpers';
 
 const SIZES = [1_000, 10_000, 100_000];
 
@@ -12,19 +12,13 @@ function createCountingComparator() {
     calls: 0,
     cmp: (a: number, b: number) => {
       counter.calls++;
-      return a - b;
+      return numCmp(a, b);
     },
     reset: () => {
       counter.calls = 0;
     },
   };
   return counter;
-}
-
-function treeHeight<T>(tree: RBTree<T>): number {
-  const height = (node: RBTreeNode<T> | null): number =>
-    node === null ? 0 : 1 + Math.max(height(node.left), height(node.right));
-  return height(tree.root);
 }
 
 type Stats = Record<string, { comparesPerOp: number; height: number }>;
