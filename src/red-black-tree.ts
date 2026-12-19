@@ -45,7 +45,9 @@ function DEFAULT_COMPARATOR<T>(a: T, b: T) {
     return 0;
   }
 
-  return 0;
+  throw new Error(
+    `Cannot compare values of type "${typeof a}" and "${typeof b}" with the default comparator. Provide a custom comparator to RBTree.`
+  );
 }
 
 function preorderWithLevelAndSide<T>(
@@ -62,7 +64,7 @@ function preorderWithLevelAndSide<T>(
 
 export class RBTree<T> {
   root: RBTreeNode<T> | null
-  comparator: RBComparatorFunction<T>
+  readonly comparator: RBComparatorFunction<T>
 
   static inorder<P>(node: RBTreeNode<P> | null, callback: VisitorCallback<P>): boolean {
     if (node === null) return true;

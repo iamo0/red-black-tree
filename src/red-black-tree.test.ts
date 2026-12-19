@@ -49,6 +49,43 @@ describe('RedBlackTree', () => {
     });
   });
 
+  describe('default comparator: rejects unsupported types', () => {
+    it('throws on the second insert of an object', () => {
+      const tree = new RBTree<object>();
+      tree.insert({});
+
+      expect(() => tree.insert({})).toThrow(/custom comparator/);
+    });
+
+    it('throws on the second insert of a symbol', () => {
+      const tree = new RBTree<symbol>();
+      tree.insert(Symbol('a'));
+
+      expect(() => tree.insert(Symbol('b'))).toThrow(/custom comparator/);
+    });
+
+    it('throws when comparing a number with a string', () => {
+      const tree = new RBTree<number | string>();
+      tree.insert(1);
+
+      expect(() => tree.insert('a')).toThrow(/custom comparator/);
+    });
+
+    it('throws when comparing a number with a bigint', () => {
+      const tree = new RBTree<number | bigint>();
+      tree.insert(1);
+
+      expect(() => tree.insert(1n)).toThrow(/custom comparator/);
+    });
+
+    it('throws on the second insert of null', () => {
+      const tree = new RBTree<null>();
+      tree.insert(null);
+
+      expect(() => tree.insert(null)).toThrow(/custom comparator/);
+    });
+  });
+
   describe('inserting a single element creates the root', () => {
     it('after insert into an empty tree, root points to a node with the value', () => {
       const tree = new RBTree<number>();
