@@ -17,38 +17,63 @@ const SAVE_MODE = process.env.BENCH_SAVE === '1';
 const NOISE = 0.15;
 
 type Results = Record<string, Record<string, number>>;
+
 interface Baseline {
-  bun: string;
-  cpu: string;
-  platform: string;
-  arch: string;
-  results: Results;
+  bun: string
+  cpu: string
+  platform: string
+  arch: string
+  results: Results
+}
+
+interface Timed {
+  (): number
+}
+
+interface Setup {
+  (): Timed
+}
+
+interface Prepare {
+  (n: number): Setup
+}
+
+interface BunRuntime {
+  gc(force: boolean): void
 }
 
 const cpu = os.cpus()[0]?.model ?? 'unknown';
-const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (text: string) => text
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
 const BASELINE_PATH = join(import.meta.dir, 'baselines', `${os.platform()}-${os.arch()}-${slug(cpu)}.json`);
 
-const readBaseline = (): Baseline | null =>
-  existsSync(BASELINE_PATH) ? (JSON.parse(readFileSync(BASELINE_PATH, 'utf-8')) as Baseline) : null;
+function readBaseline(): Baseline | null {
+  return existsSync(BASELINE_PATH)
+    ? (JSON.parse(readFileSync(BASELINE_PATH, 'utf-8')) as Baseline)
+    : null;
+}
 
 const baseline = SAVE_MODE ? null : readBaseline();
 const results: Results = {};
 
-const percent = (now: number, before: number) => {
+const median = (xs: number[]) => [...xs]
+  .sort((a, b) => a - b)
+  [Math.floor(xs.length / 2)]!;
+const gc = () => (globalThis as { Bun?: BunRuntime }).Bun?.gc(true);
+
+function percent(now: number, before: number) {
   const delta = now / before - 1;
   const rounded = Math.round(delta * 100);
   const text = `${rounded > 0 ? '+' : ''}${rounded}%`;
-  return Math.abs(delta) <= NOISE ? text : `${text}, ${delta > 0 ? 'slower' : 'faster'}`;
-};
 
-type Timed = () => number;
-type Setup = () => Timed;
+  return Math.abs(delta) <= NOISE
+    ? text
+    : `${text}, ${delta > 0 ? 'slower' : 'faster'}`;
+}
 
-const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
-const gc = () => (globalThis as { Bun?: { gc(force: boolean): void } }).Bun?.gc(true);
-
-function nsPerOp(prepare: (n: number) => Setup, n: number): number {
+function nsPerOp(prepare: Prepare, n: number): number {
   const setup = prepare(n);
   const samples: number[] = [];
 
@@ -58,13 +83,16 @@ function nsPerOp(prepare: (n: number) => Setup, n: number): number {
     const start = performance.now();
     const ops = timed();
     const ms = performance.now() - start;
-    if (i >= WARMUP) samples.push((ms * 1e6) / ops);
+
+    if (i >= WARMUP) {
+      samples.push((ms * 1e6) / ops);
+    }
   }
 
   return median(samples);
 }
 
-function growth(name: string, prepare: (n: number) => Setup): number {
+function growth(name: string, prepare: Prepare): number {
   const times = SIZES.map((n) => nsPerOp(prepare, n));
   const ratio = times[times.length - 1]! / times[times.length - 2]!;
   results[name] = Object.fromEntries(SIZES.map((n, i) => [String(n), Math.round(times[i]!)]));
@@ -72,16 +100,21 @@ function growth(name: string, prepare: (n: number) => Setup): number {
   const before = baseline?.results[name];
   const row = SIZES.map((n, i) => {
     const prev = before?.[String(n)];
+
     return `n=${n}: ${times[i]!.toFixed(0)} ns${prev ? ` (${percent(times[i]!, prev)})` : ''}`;
   }).join(', ');
   console.log(`${name} — ${row}; growth at n ×10: ×${ratio.toFixed(2)}`);
+
   return ratio;
 }
 
 const shown = relative(process.cwd(), BASELINE_PATH);
 
 beforeAll(() => {
-  if (SAVE_MODE) return;
+  if (SAVE_MODE) {
+    return;
+  }
+
   if (baseline === null) {
     console.log(`baseline for this machine not found (${shown}). Create: bun run bench:save`);
   } else if (baseline.bun !== Bun.version) {
@@ -92,10 +125,20 @@ beforeAll(() => {
 });
 
 afterAll(() => {
-  if (!SAVE_MODE) return;
+  if (!SAVE_MODE) {
+    return;
+  }
+
   const previous = readBaseline();
   const keep = previous?.bun === Bun.version ? previous.results : {};
-  const saved: Baseline = { bun: Bun.version, cpu, platform: os.platform(), arch: os.arch(), results: { ...keep, ...results } };
+  const saved: Baseline = {
+    bun: Bun.version,
+    cpu,
+    platform: os.platform(),
+    arch: os.arch(),
+    results: { ...keep, ...results },
+  };
+
   mkdirSync(dirname(BASELINE_PATH), { recursive: true });
   writeFileSync(BASELINE_PATH, JSON.stringify(saved, null, 2) + '\n');
   console.log(`baseline saved: ${shown}`);
@@ -106,9 +149,13 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
     it('per-insert time grows no faster than O(log n)', () => {
       const ratio = growth('insert, random order', (n) => {
         const keys = shuffled(n);
+
         return () => () => {
           const tree = new RBTree<number>(numCmp);
-          for (const key of keys) tree.insert(key);
+          for (const key of keys) {
+            tree.insert(key);
+          }
+
           return n;
         };
       });
@@ -121,9 +168,13 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
     it('per-insert time grows no faster than O(log n)', () => {
       const ratio = growth('insert, ascending', (n) => {
         const keys = Array.from({ length: n }, (_, i) => i);
+
         return () => () => {
           const tree = new RBTree<number>(numCmp);
-          for (const key of keys) tree.insert(key);
+          for (const key of keys) {
+            tree.insert(key);
+          }
+
           return n;
         };
       });
@@ -137,8 +188,12 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
       const ratio = growth('find, all keys present', (n) => {
         const tree = filled(shuffled(n), numCmp);
         const probes = shuffled(n, 2);
+
         return () => () => {
-          for (const key of probes) tree.has(key);
+          for (const key of probes) {
+            tree.has(key);
+          }
+
           return n;
         };
       });
@@ -152,8 +207,12 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
       const ratio = growth('find, keys absent', (n) => {
         const tree = filled(shuffled(n), numCmp);
         const probes = shuffled(n, 2).map((key) => key + n);
+
         return () => () => {
-          for (const key of probes) tree.has(key);
+          for (const key of probes) {
+            tree.has(key);
+          }
+
           return n;
         };
       });
@@ -167,10 +226,15 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
       const ratio = growth('delete, all keys', (n) => {
         const keys = shuffled(n);
         const order = shuffled(n, 3);
+
         return () => {
           const tree = filled(keys, numCmp);
+
           return () => {
-            for (const key of order) tree.delete(key);
+            for (const key of order) {
+              tree.delete(key);
+            }
+
             return n;
           };
         };
@@ -185,11 +249,23 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
       const ratio = growth('mixed, insert/delete', (n) => {
         const base = shuffled(n);
         const rnd = makeRng(4);
-        const ops = Array.from({ length: n }, () => ({ insert: rnd() < 0.5, key: Math.floor(rnd() * n * 2) }));
+        const ops = Array.from({ length: n }, () => ({
+          insert: rnd() < 0.5,
+          key: Math.floor(rnd() * n * 2),
+        }));
+
         return () => {
           const tree = filled(base, numCmp);
+
           return () => {
-            for (const op of ops) op.insert ? tree.insert(op.key) : tree.delete(op.key);
+            for (const op of ops) {
+              if (op.insert) {
+                tree.insert(op.key);
+              } else {
+                tree.delete(op.key);
+              }
+            }
+
             return n;
           };
         };
@@ -203,9 +279,13 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
     it('per-element time stays roughly constant', () => {
       const ratio = growth('for...of, per element', (n) => {
         const tree = filled(shuffled(n), numCmp);
+
         return () => () => {
           let count = 0;
-          for (const _ of tree) count++;
+          for (const _ of tree) {
+            count++;
+          }
+
           return count;
         };
       });
@@ -218,9 +298,15 @@ describe('RedBlackTree: time growth with increasing n (benchmark, not determinis
     it('per-element time stays roughly constant', () => {
       const ratio = growth('bfs, per element', (n) => {
         const tree = filled(shuffled(n), numCmp);
+
         return () => () => {
           let count = 0;
-          tree.bfs(() => (count++, true));
+          tree.bfs((node) => {
+            count++;
+
+            return true;
+          });
+
           return count;
         };
       });
