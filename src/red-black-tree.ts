@@ -87,10 +87,8 @@ export class RBTree<T> {
       return true;
     }
 
-    // Сохраняем прежний порядок: сначала корень, затем переданная очередь.
     const queue: RBTreeNode<P>[] = [node, ...initialQueue];
 
-    // Индекс вместо shift() позволяет извлекать элементы за O(1).
     for (let head = 0; head < queue.length; head++) {
       const current = queue[head]!;
 
@@ -174,7 +172,7 @@ export class RBTree<T> {
     const isLeft = parent === grandparent.left;
     const uncle = isLeft ? grandparent.right : grandparent.left;
 
-    // case 1: дядя красный
+    // case 1: red uncle
     if (!RBTreeNode.isNodeBlack(uncle)) {
       const u = uncle!;
       parent.color = "black";
@@ -188,7 +186,7 @@ export class RBTree<T> {
       ? node === parent.left && parent === grandparent.left
       : node === parent.right && parent === grandparent.right;
 
-    // case 3: линия
+    // case 3: line
     if (isALine) {
       const greatGrandparent = trace[trace.length - 3] ?? null;
 
@@ -199,7 +197,7 @@ export class RBTree<T> {
       parent.color = "black";
       grandparent.color = "red";
     }
-    // case 2: зигзаг
+    // case 2: zigzag
     else {
       isLeft
         ? this.#rotateLeft(parent, grandparent)
@@ -270,7 +268,7 @@ export class RBTree<T> {
   }
 
   #deleteFixup(node: RBTreeNode<T> | null, trace: RBTreeNode<T>[], nodeIsLeft: boolean) {
-    // node может быть null: его позиция хранится отдельно через trace (последний элемент — родитель) и nodeIsLeft.
+    // node can be null: its position is stored separately via trace (last element = parent) and nodeIsLeft.
     while (node !== this.root && RBTreeNode.isNodeBlack(node)) {
       const parent = trace[trace.length - 1];
 
@@ -281,18 +279,18 @@ export class RBTree<T> {
       if (nodeIsLeft) {
         let sibling = parent.right;
 
-        // case 1: красный брат — преобразуем ситуацию к одному из случаев 2–4.
+        // case 1: red sibling — reduce to one of cases 2–4
         if (!RBTreeNode.isNodeBlack(sibling)) {
           sibling!.color = "black";
           parent.color = "red";
           this.#rotateLeft(parent, trace[trace.length - 2] ?? null);
-          // После поворота брат стал родителем parent: вставляем его в trace перед parent,
-          // иначе ссылка на дедушку протухнет.
+          // After rotation, sibling becomes parent's parent: insert it into trace before parent,
+          // otherwise the grandparent link goes stale.
           trace = [...trace.slice(0, -1), sibling!, parent];
           sibling = parent.right;
         }
 
-        // case 2: брат и оба его ребёнка чёрные — дефицит поднимается выше.
+        // case 2: sibling and both children black — deficit propagates up
         if (
           sibling === null ||
           (RBTreeNode.isNodeBlack(sibling.left) && RBTreeNode.isNodeBlack(sibling.right))
@@ -305,7 +303,7 @@ export class RBTree<T> {
           const grandparent = trace[trace.length - 1] ?? null;
           nodeIsLeft = grandparent !== null && grandparent.left === node;
         } else {
-          // case 3: дальний ребёнок чёрный — сначала получаем случай 4.
+          // case 3: far child black — get case 4 first
           if (RBTreeNode.isNodeBlack(sibling.right)) {
             if (sibling.left !== null) {
               sibling.left.color = "black";
@@ -315,7 +313,7 @@ export class RBTree<T> {
             this.#rotateRight(sibling, parent);
             sibling = parent.right;
           }
-          // case 4: дальний ребёнок красный — завершающий поворот.
+          // case 4: far child red — final rotation
           if (sibling !== null) {
             sibling.color = parent.color;
             parent.color = "black";
@@ -332,7 +330,7 @@ export class RBTree<T> {
       } else {
         let sibling = parent.left;
 
-        // Зеркальный случай: брат находится слева.
+        // mirror case: sibling is on the left
         if (!RBTreeNode.isNodeBlack(sibling)) {
           sibling!.color = "black";
           parent.color = "red";
@@ -389,7 +387,6 @@ export class RBTree<T> {
       return false;
     }
 
-    // trace — предки target от корня (последний элемент findTrace — сам target — отбрасываем).
     const trace = findTrace.slice(0, -1) as RBTreeNode<T>[];
     const parent = trace[trace.length - 1] ?? null;
 
@@ -415,12 +412,9 @@ export class RBTree<T> {
       fixNode = removed!.right;
 
       if (removedParent === target) {
-        // removed — правый ребёнок target: после замены fixNode остаётся его правым ребёнком.
         fixTrace = [...trace, removed!];
         fixIsLeft = false;
       } else {
-        // removed — левый ребёнок removedParent: после замены на его месте окажется fixNode.
-        // Путь к нему: предки target, затем removed (на месте target), затем цепочка от target.right.
         fixTrace = [...trace, removed!, ...successorTrace.slice(trace.length + 1)];
         fixIsLeft = true;
         this.#transplant(removed!, removed!.right, removedParent);

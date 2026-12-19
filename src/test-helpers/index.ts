@@ -1,6 +1,5 @@
-import { RBTree } from "../red-black-tree";
+import { RBTree } from '../red-black-tree';
 
-// Детерминированный ГПСЧ: одинаковые данные при каждом запуске, поэтому снэпшот стабилен.
 export function makeRng(seed: number) {
   let s = seed >>> 0;
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;

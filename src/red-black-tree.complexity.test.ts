@@ -5,7 +5,6 @@ import { filled, shuffled } from './test-helpers';
 const SIZES = [1_000, 10_000, 100_000];
 
 const round = (x: number) => Number(x.toFixed(2));
-// Для красно-чёрного дерева высота не превышает 2·log2(n+1); поиск по дереву — не больше высоты сравнений.
 const maxHeight = (n: number) => 2 * Math.log2(n + 1);
 
 function createCountingComparator() {
@@ -22,7 +21,6 @@ function createCountingComparator() {
   return counter;
 }
 
-// Высота = число узлов на самом длинном пути от корня до листа.
 function treeHeight<T>(tree: RBTree<T>): number {
   const height = (node: RBTreeNode<T> | null): number =>
     node === null ? 0 : 1 + Math.max(height(node.left), height(node.right));
@@ -31,9 +29,9 @@ function treeHeight<T>(tree: RBTree<T>): number {
 
 type Stats = Record<string, { comparesPerOp: number; height: number }>;
 
-describe('RedBlackTree: сложность (детерминированные счётчики, фиксированный seed)', () => {
-  describe('пункт 1.1: insert, случайный порядок', () => {
-    it('сравнений на вставку и высота укладываются в O(log n) и совпадают со снэпшотом', () => {
+describe('RedBlackTree: complexity (deterministic counters, fixed seed)', () => {
+  describe('insert: random order', () => {
+    it('insert comparisons and height fit in O(log n) and match the snapshot', () => {
       const stats: Stats = {};
 
       for (const n of SIZES) {
@@ -53,8 +51,8 @@ describe('RedBlackTree: сложность (детерминированные �
     });
   });
 
-  describe('пункт 1.2: insert, ключи по возрастанию (худший случай для обычного BST)', () => {
-    it('дерево остаётся сбалансированным: высота и сравнения в O(log n), совпадают со снэпшотом', () => {
+  describe('insert: ascending keys (worst case for a plain BST)', () => {
+    it('the tree stays balanced: height and comparisons in O(log n), match the snapshot', () => {
       const stats: Stats = {};
 
       for (const n of SIZES) {
@@ -74,8 +72,8 @@ describe('RedBlackTree: сложность (детерминированные �
     });
   });
 
-  describe('пункт 1.3: find, все ключи есть', () => {
-    it('сравнений на поиск не больше высоты дерева и совпадает со снэпшотом', () => {
+  describe('find: all keys present', () => {
+    it('search comparisons do not exceed the tree height and match the snapshot', () => {
       const stats: Stats = {};
 
       for (const n of SIZES) {
@@ -95,8 +93,8 @@ describe('RedBlackTree: сложность (детерминированные �
     });
   });
 
-  describe('пункт 1.4: find, ключей нет', () => {
-    it('сравнений на неудачный поиск не больше высоты дерева и совпадает со снэпшотом', () => {
+  describe('find: keys absent', () => {
+    it('failed search comparisons do not exceed the tree height and match the snapshot', () => {
       const stats: Stats = {};
 
       for (const n of SIZES) {
@@ -116,8 +114,8 @@ describe('RedBlackTree: сложность (детерминированные �
     });
   });
 
-  describe('пункт 1.5: delete половины ключей в случайном порядке', () => {
-    it('сравнений на удаление не больше высоты, дерево остаётся сбалансированным, совпадает со снэпшотом', () => {
+  describe('delete: half of the keys in random order', () => {
+    it('delete comparisons do not exceed the height, the tree stays balanced, matches the snapshot', () => {
       const stats: Stats = {};
 
       for (const n of SIZES) {

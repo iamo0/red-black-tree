@@ -2,8 +2,8 @@ import { describe, it, expect, mock } from 'bun:test';
 import { RBTree, RBTreeNode } from './red-black-tree';
 
 describe('RedBlackTree', () => {
-  describe('пункт 0.1: экспорт RBTreeNode', () => {
-    it('RBTreeNode экспортируется как класс и конструируется с (value, color, left, right)', () => {
+  describe('RBTreeNode export', () => {
+    it('RBTreeNode is exported as a class and constructs with (value, color, left, right)', () => {
       const left = new RBTreeNode(2, 'black');
       const right = new RBTreeNode(8, 'black');
       const node = new RBTreeNode(5, 'red', left, right);
@@ -19,21 +19,21 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 1.1: создание пустого дерева', () => {
-    it('новое дерево имеет root = null', () => {
+  describe('empty tree creation', () => {
+    it('a new tree has root = null', () => {
       const tree = new RBTree<number>();
       expect(tree.root).toBeNull();
     });
   });
 
-  describe('пункт 1.2: компаратор в конструкторе', () => {
-    it('принимает кастомный компаратор и сохраняет его', () => {
+  describe('comparator in constructor', () => {
+    it('accepts a custom comparator and stores it', () => {
       const cmp = (a: number, b: number) => a - b;
       const tree = new RBTree<number>(cmp);
       expect(tree.comparator).toBe(cmp);
     });
 
-    it('без аргумента использует компаратор по умолчанию', () => {
+    it('uses the default comparator when called without an argument', () => {
       const tree = new RBTree<number>();
       expect(typeof tree.comparator).toBe('function');
       expect(tree.comparator(1, 2)).toBeLessThan(0);
@@ -42,8 +42,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 1.3: вставка одного элемента создаёт корень', () => {
-    it('после вставки в пустое дерево root указывает на узел со значением', () => {
+  describe('inserting a single element creates the root', () => {
+    it('after insert into an empty tree, root points to a node with the value', () => {
       const tree = new RBTree<number>();
       tree.insert(42);
       expect(tree.root).not.toBeNull();
@@ -51,16 +51,16 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 1.4: корень всегда чёрный', () => {
-    it('первый вставленный узел становится чёрным корнем', () => {
+  describe('root is always black', () => {
+    it('the first inserted node becomes a black root', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       expect(tree.root!.color).toBe('black');
     });
   });
 
-  describe('пункт 2.1: inOrder — левый → узел → правый', () => {
-    it('вызывает колбэк для каждого узла в возрастающем порядке и возвращает true', () => {
+  describe('inOrder: left → node → right', () => {
+    it('invokes the callback for each node in ascending order and returns true', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = { value: 5, color: 'red', left: null, right: null };
@@ -79,8 +79,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.1+: inOrder на пустом дереве', () => {
-    it('колбэк не вызывается, возвращает true', () => {
+  describe('inOrder: empty tree', () => {
+    it('callback is not invoked, returns true', () => {
       const tree = new RBTree<number>();
       let calls = 0;
       const result = tree.inOrder(() => {
@@ -93,8 +93,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.2: inOrder поддерживает ранний выход', () => {
-    it('возврат false из колбэка останавливает обход и inOrder возвращает false', () => {
+  describe('inOrder: early exit', () => {
+    it('returning false from the callback stops the traversal and inOrder returns false', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = { value: 5, color: 'red', left: null, right: null };
@@ -113,8 +113,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.3: bfs — обход в ширину (по уровням)', () => {
-    it('вызывает колбэк по уровням, слева направо, для дерева с неравноглубокими ветвями; возвращает true', () => {
+  describe('bfs: breadth-first traversal', () => {
+    it('invokes the callback level by level, left to right, for a tree with uneven branches; returns true', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -135,7 +135,7 @@ describe('RedBlackTree', () => {
       expect(result).toBe(true);
     });
 
-    it('итеративный BFS сохраняет порядок обхода и ранний выход на большом дереве', () => {
+    it('iterative BFS preserves traversal order and early exit on a large tree', () => {
       const tree = new RBTree<number>();
       for (let i = 0; i < 4095; i++) {
         tree.insert(i);
@@ -152,8 +152,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.4: bfs поддерживает ранний выход', () => {
-    it('возврат false из колбэка останавливает обход и bfs возвращает false', () => {
+  describe('bfs: early exit', () => {
+    it('returning false from the callback stops the traversal and bfs returns false', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -175,8 +175,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.6.1: find — существующий узел', () => {
-    it('возвращает узел с искомым значением на ручном дереве', () => {
+  describe('find: existing node', () => {
+    it('returns the node with the target value in a manually built tree', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -194,8 +194,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.6.2: find — отсутствующее значение', () => {
-    it('возвращает null для значений, которых нет в дереве', () => {
+  describe('find: missing value', () => {
+    it('returns null for values not present in the tree', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -209,15 +209,15 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 2.6.3: find на пустом дереве', () => {
-    it('возвращает null (characterization / regression guard)', () => {
+  describe('find: empty tree', () => {
+    it('returns null', () => {
       const tree = new RBTree<number>();
       expect(tree.find(10)).toBeNull();
     });
   });
 
-  describe('пункт 2.6.4: has — boolean-обёртка над find', () => {
-    it('возвращает true для существующих и false для отсутствующих значений', () => {
+  describe('has: boolean wrapper over find', () => {
+    it('returns true for existing and false for missing values', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.root!.left = new RBTreeNode(5, 'black');
@@ -239,8 +239,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 3.1: вставка меньшего идёт влево', () => {
-    it('после вставки 10, 5, 15, 3 — структура 10 ← 5 ← 3 и 10 → 15', () => {
+  describe('insert: smaller goes left', () => {
+    it('after inserting 10, 5, 15, 3 — structure 10 ← 5 ← 3 and 10 → 15', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -257,8 +257,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 3.2: вставка большего идёт вправо', () => {
-    it('после вставки 10, 15, 5, 20 — структура 10 → 15 → 20 и 10 ← 5', () => {
+  describe('insert: greater goes right', () => {
+    it('after inserting 10, 15, 5, 20 — structure 10 → 15 → 20 and 10 ← 5', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(15);
@@ -275,8 +275,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 3.3: вставка дубликата игнорируется', () => {
-    it('повторная вставка существующего значения не меняет структуру', () => {
+  describe('insert: duplicate is ignored', () => {
+    it('re-inserting an existing value does not change the structure', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -305,8 +305,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 3.4: новый вставленный узел — красный', () => {
-    it('узлы, вставленные в дерево с чёрным родителем, красные', () => {
+  describe('insert: new node is red', () => {
+    it('nodes inserted into a tree with a black parent are red', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -320,8 +320,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 3.5: кастомный компаратор используется при вставке и поиске', () => {
-    it('обратный компаратор меняет направление вставки и работает для find/has', () => {
+  describe('insert/find: custom comparator', () => {
+    it('reverse comparator flips insertion direction and works for find/has', () => {
       const reverse = (a: number, b: number) => b - a;
       const tree = new RBTree<number>(reverse);
 
@@ -349,8 +349,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 4.1: дядя красный — перекраска (case 1)', () => {
-    it('после вставки 10, 5, 15, 3 перекрашиваются 5, 15 и корень 10', () => {
+  describe('insert fixup: case 1 — red uncle', () => {
+    it('after inserting 10, 5, 15, 3 the nodes 5, 15 and root 10 are recolored', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -372,8 +372,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 4.2: дядя чёрный, «зигзаг» (case 2)', () => {
-    it('после вставки 10, 5, 15, 1, 2 зигзаг преобразуется поворотом, затем case 3', () => {
+  describe('insert fixup: case 2 — zigzag', () => {
+    it('after inserting 10, 5, 15, 1, 2 the zigzag is resolved by rotation, then case 3', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -409,8 +409,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 4.3: дядя чёрный, «линия» (case 3)', () => {
-    it('после вставки 10, 15, 5, 1, 0 линия разрешается поворотом вокруг grandparent и перекраской', () => {
+  describe('insert fixup: case 3 — line', () => {
+    it('after inserting 10, 15, 5, 1, 0 the line is resolved by rotation about grandparent and recoloring', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(15);
@@ -446,8 +446,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 4.4: зеркальные случаи (дядя справа / зигзаг вправо / линия вправо)', () => {
-    it('зеркало case 1: дядя красный слева — insert(17) в [10, 15, 5]', () => {
+  describe('insert fixup: mirror cases 1–3', () => {
+    it('mirror of case 1: red uncle on the left — insert(17) into [10, 15, 5]', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(15);
@@ -477,7 +477,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([5, 10, 15, 17]);
     });
 
-    it('зеркало case 2: зигзаг вправо — insert(17) в [10, 5, 15, 20]', () => {
+    it('mirror of case 2: zigzag to the right — insert(17) into [10, 5, 15, 20]', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -512,7 +512,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([5, 10, 15, 17, 20]);
     });
 
-    it('зеркало case 3: линия вправо — insert(21) в [10, 5, 15, 20]', () => {
+    it('mirror of case 3: line to the right — insert(21) into [10, 5, 15, 20]', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -548,8 +548,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 5.1: корень чёрный после любой вставки', () => {
-    it('после каждой из последовательных вставок 1..7 (включая смены корня поворотом) root.color === "black"', () => {
+  describe('invariant: root is black', () => {
+    it('after each sequential insert 1..7 (including root changes via rotation) root.color === "black"', () => {
       const tree = new RBTree<number>();
       for (const v of [1, 2, 3, 4, 5, 6, 7]) {
         tree.insert(v);
@@ -559,7 +559,7 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 5.2: нет двух красных подряд', () => {
+  describe('invariant: no two reds in a row', () => {
     function redRedViolations(tree: RBTree<number>): string[] {
       const violations: string[] = [];
       tree.inOrder((node) => {
@@ -576,7 +576,7 @@ describe('RedBlackTree', () => {
       return violations;
     }
 
-    it('после каждой вставки в возрастающей последовательности 1..10 нет двух красных подряд', () => {
+    it('after each insert in the ascending sequence 1..10 there are no two reds in a row', () => {
       const tree = new RBTree<number>();
       for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
         tree.insert(v);
@@ -584,7 +584,7 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('после каждой вставки в убывающей последовательности 10..1 нет двух красных подряд', () => {
+    it('after each insert in the descending sequence 10..1 there are no two reds in a row', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
         tree.insert(v);
@@ -592,7 +592,7 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('после каждой вставки в смешанной последовательности нет двух красных подряд', () => {
+    it('after each insert in the mixed sequence there are no two reds in a row', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0]) {
         tree.insert(v);
@@ -600,7 +600,7 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('в финальном дереве есть хотя бы один красный узел (sanity: инвариант не проверяется тривиально)', () => {
+    it('the final tree contains at least one red node (sanity: the invariant is not checked trivially)', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0]) {
         tree.insert(v);
@@ -614,7 +614,7 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 5.3: чёрная высота одинакова для всех путей (null считается чёрным — п.5.4)', () => {
+  describe('invariant: black height (null is black)', () => {
     function blackHeight(node: RBTreeNode<number> | null): number {
       if (node === null) return 1;
       const lh = blackHeight(node.left);
@@ -629,18 +629,18 @@ describe('RedBlackTree', () => {
       return blackHeight(tree.root) >= 0;
     }
 
-    it('helper sanity (п.5.4): одиночный чёрный корень [10] даёт bh = 2 (10 + null)', () => {
+    it('helper sanity: a single black root [10] yields bh = 2 (10 + null)', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       expect(blackHeight(tree.root)).toBe(2);
     });
 
-    it('helper sanity: пустое дерево даёт bh = 1 (только null)', () => {
+    it('helper sanity: an empty tree yields bh = 1 (null only)', () => {
       const tree = new RBTree<number>();
       expect(blackHeight(tree.root)).toBe(1);
     });
 
-    it('после каждой вставки 1..10 чёрная высота всех путей одинакова', () => {
+    it('after each insert in 1..10 all paths have the same black height', () => {
       const tree = new RBTree<number>();
       for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
         tree.insert(v);
@@ -648,7 +648,7 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('после каждой вставки 10..1 чёрная высота всех путей одинакова', () => {
+    it('after each insert in 10..1 all paths have the same black height', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
         tree.insert(v);
@@ -656,7 +656,7 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('после каждой вставки в смешанной последовательности чёрная высота одинакова', () => {
+    it('after each insert in the mixed sequence the black height is the same', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20]) {
         tree.insert(v);
@@ -665,8 +665,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.1: удаление красного листа', () => {
-    it('delete(5) на [10, 5, 15] удаляет красный лист 5, возвращает true, структура сохраняется', () => {
+  describe('delete: red leaf', () => {
+    it('delete(5) on [10, 5, 15] removes red leaf 5, returns true, structure is preserved', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -698,7 +698,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([10, 15]);
     });
 
-    it('delete на несуществующем значении возвращает false и не меняет дерево', () => {
+    it('delete on a nonexistent value returns false and does not modify the tree', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -718,15 +718,15 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([5, 10, 15]);
     });
 
-    it('delete на пустом дереве возвращает false, root остаётся null', () => {
+    it('delete on an empty tree returns false, root remains null', () => {
       const tree = new RBTree<number>();
       expect(tree.delete(1)).toBe(false);
       expect(tree.root).toBeNull();
     });
   });
 
-  describe('пункт 6.2: удаление узла с одним ребёнком', () => {
-    it('delete(5) на [10, 5, 15, 1] удаляет чёрный узел 5 с одним красным ребёнком 1 (ребёнок становится чёрным)', () => {
+  describe('delete: node with one child', () => {
+    it('delete(5) on [10, 5, 15, 1] removes black node 5 with one red child 1 (child becomes black)', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -759,7 +759,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([1, 10, 15]);
     });
 
-    it('delete(15) на [10, 5, 15, 20] удаляет чёрный узел 15 с одним красным ребёнком 20', () => {
+    it('delete(15) on [10, 5, 15, 20] removes black node 15 with one red child 20', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -791,7 +791,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([5, 10, 20]);
     });
 
-    it('delete(10) на [10, 20] удаляет корень 10 с одним красным ребёнком 20 (root-подслучай)', () => {
+    it('delete(10) on [10, 20] removes root 10 with one red child 20 (root sub-case)', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(20);
@@ -822,8 +822,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.2.1: delete — node левый ребёнок parent, единственный ребёнок справа', () => {
-    it('delete(5) на [10, 5, 15, 7]: 5 — левый ребёнок 10, единственный ребёнок 7 справа; после удаления 7 — левый ребёнок 10, 15 сохранён', () => {
+  describe('delete: only child on the right', () => {
+    it('delete(5) on [10, 5, 15, 7]: 5 is the left child of 10, its only child 7 is on the right; after deletion 7 becomes the left child of 10, 15 is preserved', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -859,8 +859,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.3: удаление узла с двумя детьми (successor = red leaf)', () => {
-    it('delete(5) на [10, 5, 15, 3, 7]: у 5 двое детей, successor = 7 (red leaf); 5 становится 7 (чёрным), 7 исчезает со своего места', () => {
+  describe('delete: two children, red-leaf successor', () => {
+    it('delete(5) on [10, 5, 15, 3, 7]: 5 has two children, successor = 7 (red leaf); 5 becomes 7 (black), 7 disappears from its place', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -909,7 +909,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([3, 7, 10, 15]);
     });
 
-    it('delete(10) на [10, 5, 15, 12]: у корня двое детей, successor = 12 (red leaf); корень становится 12(B)', () => {
+    it('delete(10) on [10, 5, 15, 12]: the root has two children, successor = 12 (red leaf); the root becomes 12(B)', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -953,8 +953,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.1: удаление чёрного листа — case 2 (дядя чёрный, оба ребёнка чёрные, parent красный)', () => {
-    it('delete(15) на ручном дереве: 15(B) — лист, sibling 5(B) с двумя null, parent 10(R) → 5→R, 10→B, балансировка', () => {
+  describe('delete fixup: case 2 — black sibling, both children black, red parent', () => {
+    it('delete(15) on a manual tree: 15(B) is a leaf, sibling 5(B) with two nulls, parent 10(R) → 5→R, 10→B, rebalance', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'red');
@@ -998,8 +998,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.2: удаление чёрного листа — case 1 (sibling красный)', () => {
-    it('delete(10) на ручном дереве: 10(B) — лист, sibling 30(R), parent 20(B) → rotateLeft(20), перекраска, затем case 2', () => {
+  describe('delete fixup: case 1 — red sibling', () => {
+    it('delete(10) on a manual tree: 10(B) is a leaf, sibling 30(R), parent 20(B) → rotateLeft(20), recolor, then case 2', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1048,8 +1048,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.3: удаление чёрного листа — case 3 (near red, far black) → падает в case 4', () => {
-    it('delete(10) на ручном дереве: 10(B) — лист, sibling 30(B), near 25(R), far null; rotateRight(30) + перекраска, затем case 4 → rotateLeft(20)', () => {
+  describe('delete fixup: case 3 — near red, far black', () => {
+    it('delete(10) on a manual tree: 10(B) is a leaf, sibling 30(B), near 25(R), far null; rotateRight(30) + recolor, then case 4 → rotateLeft(20)', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1088,8 +1088,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.4: удаление чёрного листа — case 4 (far красный, near чёрный)', () => {
-    it('delete(10) на ручном дереве: 10(B) — лист, sibling 30(B), near null, far 35(R); rotateLeft(20) + перекраска, done', () => {
+  describe('delete fixup: case 4 — far red, near black', () => {
+    it('delete(10) on a manual tree: 10(B) is a leaf, sibling 30(B), near null, far 35(R); rotateLeft(20) + recolor, done', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1128,8 +1128,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.5: зеркала case 1, 3, 4 (isLeft=false; case 2 с isLeft=false покрыт в 6.4.1)', () => {
-    it('mirror case 1: delete(30) на [20(B) ← 10(R) ← 5(B) ← 3(R), 10 → 15(B), 20 → 30(B)]: sibling 10(R), rotateRight(20), case 2', () => {
+  describe('delete fixup: mirror cases 1, 3, 4', () => {
+    it('mirror case 1: delete(30) on [20(B) ← 10(R) ← 5(B) ← 3(R), 10 → 15(B), 20 → 30(B)]: sibling 10(R), rotateRight(20), case 2', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'red');
@@ -1177,7 +1177,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([3, 5, 10, 15, 20]);
     });
 
-    it('mirror case 3: delete(30) на [20(B) ← 10(B) → 15(R), 20 → 30(B)]: sibling 10(B), near 15(R), far null; rotateLeft(10, 20), case 4 → rotateRight(20)', () => {
+    it('mirror case 3: delete(30) on [20(B) ← 10(B) → 15(R), 20 → 30(B)]: sibling 10(B), near 15(R), far null; rotateLeft(10, 20), case 4 → rotateRight(20)', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1215,7 +1215,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual([10, 15, 20]);
     });
 
-    it('mirror case 4: delete(30) на [20(B) ← 10(B) ← 5(R), 20 → 30(B)]: sibling 10(B), near null, far 5(R); rotateRight(20) + перекраска, done', () => {
+    it('mirror case 4: delete(30) on [20(B) ← 10(B) ← 5(R), 20 → 30(B)]: sibling 10(B), near null, far 5(R); rotateRight(20) + recolor, done', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1254,8 +1254,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.6: delete двухдетного node, successor чёрный с красным ребёнком (successor === node.right)', () => {
-    it('delete(10) на [10(B) ← 5(B), 10 → 15(B) → 17(R)]: successor = 15(B), ребёнок 17(R); 10 становится 15, 17 → black, без fixup', () => {
+  describe('delete: two children, black successor with red child (= node.right)', () => {
+    it('delete(10) on [10(B) ← 5(B), 10 → 15(B) → 17(R)]: successor = 15(B), its child 17(R); 10 becomes 15, 17 → black, no fixup', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(10, 'black');
       tree.root.left = new RBTreeNode(5, 'black');
@@ -1294,8 +1294,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.6.1: delete двухдетного node, successor чёрный с красным ребёнком (successor — left-descend от node.right)', () => {
-    it('delete(20) на [20(B) ← 10(B) ← 5(B), 10 → 15(B); 20 → 30(B) ← 25(B) → 27(R), 30 → 35(B)]: successor = 25(B), ребёнок 27(R); 20 → 25(B), 30.left → 27(B), 35 сохранён', () => {
+  describe('delete: two children, black successor with red child (left-descend)', () => {
+    it('delete(20) on [20(B) ← 10(B) ← 5(B), 10 → 15(B); 20 → 30(B) ← 25(B) → 27(R), 30 → 35(B)]: successor = 25(B), its child 27(R); 20 → 25(B), 30.left → 27(B), 35 preserved', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1352,8 +1352,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.7: delete двухдетного node, successor чёрный leaf (node.color === "red", successor === node.right)', () => {
-    it('delete(10) на [20(B) ← 10(R) ← 5(B), 10 → 17(B); 20 → 30(B)]: successor = 17(B) leaf, node.value=17, case 2 (5→R, 17→B)', () => {
+  describe('delete: two children, black leaf successor, red node (= node.right)', () => {
+    it('delete(10) on [20(B) ← 10(R) ← 5(B), 10 → 17(B); 20 → 30(B)]: successor = 17(B) leaf, node.value=17, case 2 (5→R, 17→B)', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'red');
@@ -1398,8 +1398,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.7.1: delete двухдетного node, successor чёрный leaf (successor — left-descend от node.right; ловит `sp.left === successor` после detach)', () => {
-    it('delete(20) на [20(B) ← 10(B) ← 5(R), 10 → 15(R); 20 → 30(R) ← 25(B), 30 → 35(B)]: successor = 25(B) — левый ребёнок 30, isLeft=true → case 2 (35→R, 30→B)', () => {
+  describe('delete: two children, black leaf successor, red node (left-descend)', () => {
+    it('delete(20) on [20(B) ← 10(B) ← 5(R), 10 → 15(R); 20 → 30(R) ← 25(B), 30 → 35(B)]: successor = 25(B) is the left child of 30, isLeft=true → case 2 (35→R, 30→B)', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(20, 'black');
       tree.root.left = new RBTreeNode(10, 'black');
@@ -1450,8 +1450,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.4.7.2: delete двухдетного node с чёрным successor-leaf, node.color === "black" (требует рекурсии в #deleteFixup в case 2)', () => {
-    it('delete(20) на [50(B) ← 20(B) ← 10(B), 20 → 30(B); 50 → 80(B) ← 60(B) → 90(B)]: successor = 30(B) leaf, node (20) black; case 2 → 10→R (недостаточно), проброс к корню, 80→R', () => {
+  describe('delete: two children, black leaf successor, black node (recursion in case 2)', () => {
+    it('delete(20) on [50(B) ← 20(B) ← 10(B), 20 → 30(B); 50 → 80(B) ← 60(B) → 90(B)]: successor = 30(B) leaf, node (20) black; case 2 → 10→R (insufficient), propagate to the root, 80→R', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(50, 'black');
       tree.root.left = new RBTreeNode(20, 'black');
@@ -1508,7 +1508,7 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 6.5: сохранение инвариантов КЧ-дерева после удаления', () => {
+  describe('delete: invariants preserved', () => {
     function blackHeight(node: RBTreeNode<number> | null): number {
       if (node === null) return 1;
       const lh = blackHeight(node.left);
@@ -1557,7 +1557,7 @@ describe('RedBlackTree', () => {
       expect(values).toEqual(sorted);
     }
 
-    it('после каждого delete(15, 5, 1, 20, 10, 0, 25, 12, 18, 17) на дереве из insert([10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) инварианты сохранены и длина уменьшилась на 1', () => {
+    it('after each delete(15, 5, 1, 20, 10, 0, 25, 12, 18, 17) on a tree built from insert([10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) the invariants are preserved and the length decreased by 1', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
         tree.insert(v);
@@ -1580,7 +1580,7 @@ describe('RedBlackTree', () => {
       expect(inOrderValues(tree)).toEqual([2, 3, 7, 8, 14]);
     });
 
-    it('удаление всех элементов по одному: после каждого шага инварианты, в конце root === null и bh = 1', () => {
+    it('removing all elements one by one: invariants hold after each step, at the end root === null and bh = 1', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
         tree.insert(v);
@@ -1598,7 +1598,7 @@ describe('RedBlackTree', () => {
       expect(blackHeight(tree.root)).toBe(1);
     });
 
-    it('удаление корня на каждом шаге: корень остаётся чёрным и инварианты сохраняются', () => {
+    it('removing the root on each step: the root remains black and invariants are preserved', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
         tree.insert(v);
@@ -1613,8 +1613,7 @@ describe('RedBlackTree', () => {
       expect(tree.root).toBeNull();
     });
 
-    it('случайные последовательности insert/delete сохраняют содержимое и все инварианты после каждой операции', () => {
-      // Детерминированный PRNG: тест воспроизводим при любом запуске.
+    it('random insert/delete sequences preserve contents and all invariants after each operation', () => {
       let state = 0x12345678;
       const random = () => {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -1640,12 +1639,11 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('многократные циклы удаления и повторной вставки сохраняют валидность', () => {
+    it('repeated delete and re-insert cycles preserve validity', () => {
       const tree = new RBTree<number>();
       for (let round = 0; round < 40; round++) {
         const values = Array.from({ length: 60 }, (_, i) => i + round * 100);
 
-        // Перемешиваем значения с фиксированным seed.
         for (let i = values.length - 1; i > 0; i--) {
           const j = (i * 17 + round * 13) % (i + 1);
           [values[i], values[j]] = [values[j]!, values[i]!];
@@ -1666,19 +1664,19 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 7.1: isValidRedBlackTree — проверка инвариантов КЧ-дерева (5.1–5.4)', () => {
-    it('пустое дерево — true (нет нарушений)', () => {
+  describe('isValidRedBlackTree', () => {
+    it('empty tree — true (no violations)', () => {
       const tree = new RBTree<number>();
       expect(tree.isValidRedBlackTree()).toBe(true);
     });
 
-    it('одиночный чёрный корень — true', () => {
+    it('single black root — true', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       expect(tree.isValidRedBlackTree()).toBe(true);
     });
 
-    it('валидное дерево после 15 insert и 10 delete — true на каждом шаге', () => {
+    it('valid tree after 15 inserts and 10 deletes — true at each step', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 2, 8, 12, 18, 3, 17, 0, 7, 20, 14, 25]) {
         tree.insert(v);
@@ -1690,13 +1688,13 @@ describe('RedBlackTree', () => {
       }
     });
 
-    it('красный корень — false (5.1)', () => {
+    it('red root — false', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(10, 'red');
       expect(tree.isValidRedBlackTree()).toBe(false);
     });
 
-    it('два красных подряд — false (5.2)', () => {
+    it('two reds in a row — false', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(10, 'black');
       tree.root.left = new RBTreeNode(5, 'red');
@@ -1704,14 +1702,14 @@ describe('RedBlackTree', () => {
       expect(tree.isValidRedBlackTree()).toBe(false);
     });
 
-    it('разная чёрная высота — false (5.3)', () => {
+    it('unequal black heights — false', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(10, 'black');
       tree.root.left = new RBTreeNode(5, 'black');
       expect(tree.isValidRedBlackTree()).toBe(false);
     });
 
-    it('isValidRedBlackTree отклоняет дерево с нарушенным BST-порядком', () => {
+    it('rejects a tree with violated BST order', () => {
       const tree = new RBTree<number>();
       tree.root = new RBTreeNode(10, 'black');
       tree.root.left = new RBTreeNode(15, 'red');
@@ -1719,21 +1717,21 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 7.2: size / isEmpty', () => {
-    it('пустое дерево: size() === 0, isEmpty() === true', () => {
+  describe('size / isEmpty', () => {
+    it('empty tree: size() === 0, isEmpty() === true', () => {
       const tree = new RBTree<number>();
       expect(tree.size()).toBe(0);
       expect(tree.isEmpty()).toBe(true);
     });
 
-    it('после одной вставки: size() === 1, isEmpty() === false', () => {
+    it('after one insert: size() === 1, isEmpty() === false', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       expect(tree.size()).toBe(1);
       expect(tree.isEmpty()).toBe(false);
     });
 
-    it('после нескольких вставок: size() совпадает с количеством уникальных значений', () => {
+    it('after several inserts: size() matches the number of unique values', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -1742,7 +1740,7 @@ describe('RedBlackTree', () => {
       expect(tree.isEmpty()).toBe(false);
     });
 
-    it('вставка дубликата не увеличивает size', () => {
+    it('inserting a duplicate does not increase size', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       tree.insert(5);
@@ -1752,7 +1750,7 @@ describe('RedBlackTree', () => {
       expect(tree.size()).toBe(2);
     });
 
-    it('успешный delete уменьшает size на 1', () => {
+    it('successful delete decreases size by 1', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1762,7 +1760,7 @@ describe('RedBlackTree', () => {
       expect(tree.size()).toBe(2);
     });
 
-    it('delete несуществующего значения не меняет size', () => {
+    it('delete of a nonexistent value does not change size', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1771,7 +1769,7 @@ describe('RedBlackTree', () => {
       expect(tree.size()).toBe(3);
     });
 
-    it('после удаления всех элементов: size() === 0, isEmpty() === true, root === null', () => {
+    it('after removing all elements: size() === 0, isEmpty() === true, root === null', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -1784,7 +1782,7 @@ describe('RedBlackTree', () => {
       expect(tree.root).toBeNull();
     });
 
-    it('многократные циклы insert/delete держат size в согласии с содержимым', () => {
+    it('repeated insert/delete cycles keep size consistent with contents', () => {
       const tree = new RBTree<number>();
       const values = [10, 5, 15, 1, 20, 7, 12, 17, 3, 8];
       let expected = 0;
@@ -1804,21 +1802,21 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 8.1: min / max — крайние значения по компаратору', () => {
-    it('пустое дерево: min() === null, max() === null', () => {
+  describe('min / max', () => {
+    it('empty tree: min() === null, max() === null', () => {
       const tree = new RBTree<number>();
       expect(tree.min()).toBeNull();
       expect(tree.max()).toBeNull();
     });
 
-    it('один элемент: min() === max() === этот элемент', () => {
+    it('single element: min() === max() === that element', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       expect(tree.min()).toBe(10);
       expect(tree.max()).toBe(10);
     });
 
-    it('несколько элементов через insert: min = наименьший, max = наибольший', () => {
+    it('several elements via insert: min = smallest, max = largest', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20, 7, 12, 17, 3, 8]) {
         tree.insert(v);
@@ -1827,7 +1825,7 @@ describe('RedBlackTree', () => {
       expect(tree.max()).toBe(20);
     });
 
-    it('после удалений min / max пересчитываются', () => {
+    it('after deletions min / max are recomputed', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -1842,7 +1840,7 @@ describe('RedBlackTree', () => {
       expect(tree.max()).toBe(15);
     });
 
-    it('кастомный обратный компаратор: min() — по компаратору (наибольший по значению), max() — наименьший', () => {
+    it('custom reverse comparator: min() follows the comparator (largest by value), max() is the smallest', () => {
       const reverse = (a: number, b: number) => b - a;
       const tree = new RBTree<number>(reverse);
       for (const v of [10, 5, 15, 1, 20]) {
@@ -1852,7 +1850,7 @@ describe('RedBlackTree', () => {
       expect(tree.max()).toBe(1);
     });
 
-    it('после удаления всех элементов min() === null, max() === null', () => {
+    it('after removing all elements min() === null, max() === null', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1865,8 +1863,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 8.2: clear — очистка дерева', () => {
-    it('на пустом дереве: clear() не падает, root остаётся null, size() === 0, isEmpty() === true', () => {
+  describe('clear', () => {
+    it('on an empty tree: clear() does not throw, root remains null, size() === 0, isEmpty() === true', () => {
       const tree = new RBTree<number>();
       expect(() => tree.clear()).not.toThrow();
       expect(tree.root).toBeNull();
@@ -1874,7 +1872,7 @@ describe('RedBlackTree', () => {
       expect(tree.isEmpty()).toBe(true);
     });
 
-    it('после clear на непустом дереве: root === null, size() === 0, isEmpty() === true', () => {
+    it('after clear on a non-empty tree: root === null, size() === 0, isEmpty() === true', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -1888,7 +1886,7 @@ describe('RedBlackTree', () => {
       expect(tree.isEmpty()).toBe(true);
     });
 
-    it('после clear: min() === null, max() === null, isValidRedBlackTree() === true', () => {
+    it('after clear: min() === null, max() === null, isValidRedBlackTree() === true', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -1901,7 +1899,7 @@ describe('RedBlackTree', () => {
       expect(tree.isValidRedBlackTree()).toBe(true);
     });
 
-    it('после clear: find возвращает null, has возвращает false', () => {
+    it('after clear: find returns null, has returns false', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1915,7 +1913,7 @@ describe('RedBlackTree', () => {
       expect(tree.has(5)).toBe(false);
     });
 
-    it('после clear: inOrder и bfs не вызывают колбэк', () => {
+    it('after clear: inOrder and bfs do not invoke the callback', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1939,7 +1937,7 @@ describe('RedBlackTree', () => {
       expect(bfsCalls).toBe(0);
     });
 
-    it('clear можно вызывать несколько раз подряд без ошибок', () => {
+    it('clear can be called several times in a row without errors', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1955,7 +1953,7 @@ describe('RedBlackTree', () => {
       expect(tree.isEmpty()).toBe(true);
     });
 
-    it('после clear можно снова insert, и дерево работает', () => {
+    it('after clear you can insert again, and the tree works', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -1980,7 +1978,7 @@ describe('RedBlackTree', () => {
       expect(tree.isValidRedBlackTree()).toBe(true);
     });
 
-    it('clear не меняет компаратор: reverse-компаратор продолжает работать после clear', () => {
+    it('clear does not change the comparator: reverse comparator keeps working after clear', () => {
       const reverse = (a: number, b: number) => b - a;
       const tree = new RBTree<number>(reverse);
       for (const v of [10, 5, 15]) {
@@ -2005,8 +2003,8 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 8.3: Symbol.iterator — итератор по значениям в порядке inOrder', () => {
-    it('пустое дерево: [...tree] === [], for...of не выполняется ни разу', () => {
+  describe('Symbol.iterator', () => {
+    it('empty tree: [...tree] === [], for...of does not iterate', () => {
       const tree = new RBTree<number>();
       expect([...tree]).toEqual([]);
 
@@ -2017,13 +2015,13 @@ describe('RedBlackTree', () => {
       expect(calls).toBe(0);
     });
 
-    it('один элемент: [...tree] === [10]', () => {
+    it('single element: [...tree] === [10]', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
       expect([...tree]).toEqual([10]);
     });
 
-    it('несколько элементов: [...tree] === значения по возрастанию (inOrder) для дефолтного компаратора', () => {
+    it('several elements: [...tree] === ascending inOrder values for the default comparator', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20, 7, 12, 17, 3, 8]) {
         tree.insert(v);
@@ -2031,7 +2029,7 @@ describe('RedBlackTree', () => {
       expect([...tree]).toEqual([1, 3, 5, 7, 8, 10, 12, 15, 17, 20]);
     });
 
-    it('for...of перебирает все значения в порядке inOrder', () => {
+    it('for...of iterates all values in inOrder', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -2044,7 +2042,7 @@ describe('RedBlackTree', () => {
       expect(seen).toEqual([1, 5, 10, 15, 20]);
     });
 
-    it('Array.from(tree) работает так же, как [...tree]', () => {
+    it('Array.from(tree) works the same as [...tree]', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15, 1, 20]) {
         tree.insert(v);
@@ -2052,7 +2050,7 @@ describe('RedBlackTree', () => {
       expect(Array.from(tree)).toEqual([1, 5, 10, 15, 20]);
     });
 
-    it('каждый вызов [Symbol.iterator]() даёт независимый итератор', () => {
+    it('each [Symbol.iterator]() call yields an independent iterator', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -2078,7 +2076,7 @@ describe('RedBlackTree', () => {
       expect(b2.value).toBe(10);
     });
 
-    it('после исчерпания итератор возвращает done === true', () => {
+    it('after exhaustion the iterator returns done === true', () => {
       const tree = new RBTree<number>();
       tree.insert(10);
 
@@ -2088,7 +2086,7 @@ describe('RedBlackTree', () => {
       expect(end.done).toBe(true);
     });
 
-    it('после clear() — пустой массив', () => {
+    it('after clear() — empty array', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -2097,7 +2095,7 @@ describe('RedBlackTree', () => {
       expect([...tree]).toEqual([]);
     });
 
-    it('отражает актуальное состояние после insert / delete', () => {
+    it('reflects current state after insert / delete', () => {
       const tree = new RBTree<number>();
       for (const v of [10, 5, 15]) {
         tree.insert(v);
@@ -2111,7 +2109,7 @@ describe('RedBlackTree', () => {
       expect([...tree]).toEqual([5, 7, 15]);
     });
 
-    it('кастомный reverse-компаратор: порядок inOrder даёт убывание по значению', () => {
+    it('custom reverse comparator: inOrder yields descending values', () => {
       const reverse = (a: number, b: number) => b - a;
       const tree = new RBTree<number>(reverse);
       for (const v of [10, 5, 15, 1, 20]) {
@@ -2121,20 +2119,20 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 8.4: toString / print', () => {
+  describe('toString / print', () => {
     describe('toString: [...this].toString()', () => {
-      it('пустое дерево → ""', () => {
+      it('empty tree → ""', () => {
         const tree = new RBTree<number>();
         expect(tree.toString()).toBe('');
       });
 
-      it('один элемент → "10" (без скобок, без цвета)', () => {
+      it('single element → "10" (no brackets, no color)', () => {
         const tree = new RBTree<number>();
         tree.insert(10);
         expect(tree.toString()).toBe('10');
       });
 
-      it('несколько элементов → значения через запятую в порядке inOrder', () => {
+      it('several elements → comma-separated values in inOrder', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
@@ -2142,7 +2140,7 @@ describe('RedBlackTree', () => {
         expect(tree.toString()).toBe('5,10,15');
       });
 
-      it('большое дерево → inOrder-порядок через запятую', () => {
+      it('large tree → inOrder order, comma-separated', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15, 1, 20, 7, 12, 17, 3, 8]) {
           tree.insert(v);
@@ -2150,7 +2148,7 @@ describe('RedBlackTree', () => {
         expect(tree.toString()).toBe('1,3,5,7,8,10,12,15,17,20');
       });
 
-      it('после delete отражает актуальное содержимое', () => {
+      it('after delete reflects current contents', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
@@ -2161,7 +2159,7 @@ describe('RedBlackTree', () => {
         expect(tree.toString()).toBe('5,15');
       });
 
-      it('после clear → ""', () => {
+      it('after clear → ""', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
@@ -2170,7 +2168,7 @@ describe('RedBlackTree', () => {
         expect(tree.toString()).toBe('');
       });
 
-      it('кастомный reverse-компаратор → inOrder-порядок (убывание по значению)', () => {
+      it('custom reverse comparator → inOrder order (descending by value)', () => {
         const reverse = (a: number, b: number) => b - a;
         const tree = new RBTree<number>(reverse);
         for (const v of [10, 5, 15, 1, 20]) {
@@ -2179,7 +2177,7 @@ describe('RedBlackTree', () => {
         expect(tree.toString()).toBe('20,15,10,5,1');
       });
 
-      it('строго равен [...tree].toString()', () => {
+      it('strictly equal to [...tree].toString()', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15, 1, 20]) {
           tree.insert(v);
@@ -2188,19 +2186,19 @@ describe('RedBlackTree', () => {
       });
     });
 
-    describe('print: preorder с L:/R: и отступом 2*depth', () => {
-      it('пустое дерево → ""', () => {
+    describe('print: preorder with L:/R: and 2*depth indent', () => {
+      it('empty tree → ""', () => {
         const tree = new RBTree<number>();
         expect(tree.print()).toBe('');
       });
 
-      it('один узел → "10(B)" без отступа', () => {
+      it('single node → "10(B)" with no indent', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(10, 'black');
         expect(tree.print()).toBe('10(B)');
       });
 
-      it('узел с двумя детьми: L: и R: на глубине 1', () => {
+      it('node with two children: L: and R: at depth 1', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(10, 'black');
         tree.root.left = new RBTreeNode(5, 'red');
@@ -2213,7 +2211,7 @@ describe('RedBlackTree', () => {
         );
       });
 
-      it('только левый ребёнок → одна строка L: на глубине 1', () => {
+      it('only left child → one L: line at depth 1', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(10, 'black');
         tree.root.left = new RBTreeNode(5, 'red');
@@ -2224,7 +2222,7 @@ describe('RedBlackTree', () => {
         );
       });
 
-      it('только правый ребёнок → одна строка R: на глубине 1', () => {
+      it('only right child → one R: line at depth 1', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(10, 'black');
         tree.root.right = new RBTreeNode(15, 'red');
@@ -2235,7 +2233,7 @@ describe('RedBlackTree', () => {
         );
       });
 
-      it('трёхуровневое дерево: отступ 2*depth, preorder', () => {
+      it('three-level tree: 2*depth indent, preorder', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(10, 'black');
         tree.root.left = new RBTreeNode(5, 'red');
@@ -2252,7 +2250,7 @@ describe('RedBlackTree', () => {
         );
       });
 
-      it('preorder: правое поддерево корня идёт после всего левого', () => {
+      it('preorder: the root\'s right subtree comes after the entire left', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(20, 'black');
         tree.root.left = new RBTreeNode(10, 'black');
@@ -2269,7 +2267,7 @@ describe('RedBlackTree', () => {
         );
       });
 
-      it('не содержит завершающего \\n', () => {
+      it('does not end with \\n', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
@@ -2277,7 +2275,7 @@ describe('RedBlackTree', () => {
         expect(tree.print().endsWith('\n')).toBe(false);
       });
 
-      it('не мутирует дерево: значения и структура остаются прежними', () => {
+      it('does not mutate the tree: values and structure are preserved', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
@@ -2291,12 +2289,11 @@ describe('RedBlackTree', () => {
         expect(tree.print()).toBe(printBefore);
       });
 
-      it('после insert: интеграционно — цвета из insert видны в выводе', () => {
+      it('after insert: integration — insert colors are visible in output', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
         }
-        // 10(B) — корень; 5(R), 15(R) — красные дети после вставки в пустое дерево.
         expect(tree.print()).toBe(
           '10(B)\n' +
           '  L: 5(R)\n' +
@@ -2304,7 +2301,7 @@ describe('RedBlackTree', () => {
         );
       });
 
-      it('после clear → ""', () => {
+      it('after clear → ""', () => {
         const tree = new RBTree<number>();
         for (const v of [10, 5, 15]) {
           tree.insert(v);
@@ -2315,21 +2312,21 @@ describe('RedBlackTree', () => {
     });
   });
 
-  describe('пункт 9: static API', () => {
-    describe('пункт 9.1: RBTreeNode.isNodeBlack', () => {
-      it('null → true (null считается чёрным — п.5.4)', () => {
+  describe('static API', () => {
+    describe('RBTreeNode.isNodeBlack', () => {
+      it('null → true (null is black)', () => {
         expect(RBTreeNode.isNodeBlack(null)).toBe(true);
       });
 
-      it('чёрный узел → true', () => {
+      it('black node → true', () => {
         expect(RBTreeNode.isNodeBlack(new RBTreeNode(10, 'black'))).toBe(true);
       });
 
-      it('красный узел → false', () => {
+      it('red node → false', () => {
         expect(RBTreeNode.isNodeBlack(new RBTreeNode(10, 'red'))).toBe(false);
       });
 
-      it('узел с красными и чёрными детьми: сам определяется по своему цвету, не по детям', () => {
+      it('node with red and black children: node\'s own color determines the result, not its children', () => {
         const blackWithRedChildren = new RBTreeNode(
           10,
           'black',
@@ -2348,8 +2345,8 @@ describe('RedBlackTree', () => {
       });
     });
 
-    describe('пункт 9.2: RBTree.inorder — через mock', () => {
-      it('null → true, колбэк не вызывается ни разу', () => {
+    describe('RBTree.inorder — via mock', () => {
+      it('null → true, callback is never invoked', () => {
         const cb = mock((_node: RBTreeNode<number>) => true);
         const result = RBTree.inorder(null, cb);
 
@@ -2358,7 +2355,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls).toEqual([]);
       });
 
-      it('одиночный узел → ровно один вызов с этим узлом', () => {
+      it('single node → exactly one call with this node', () => {
         const node = new RBTreeNode(10, 'black');
         const cb = mock((_node: RBTreeNode<number>) => true);
         const result = RBTree.inorder(node, cb);
@@ -2370,7 +2367,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[0]![0].value).toBe(10);
       });
 
-      it('порядок L→N→R: 5 вызовов ровно в этом порядке, каждый — с конкретным узлом', () => {
+      it('L→N→R order: 5 calls in exactly that order, each with a specific node', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'red');
         root.right = new RBTreeNode(15, 'red');
@@ -2392,7 +2389,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[4]![0]).toBe(root.right!);
       });
 
-      it('false из колбэка → ровно 2 вызова (2 и 5), затем стоп; возвращает false', () => {
+      it('false from the callback → exactly 2 calls (2 and 5), then stops; returns false', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'red');
         root.right = new RBTreeNode(15, 'red');
@@ -2413,7 +2410,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls.some((call) => call[0] === root.right!)).toBe(false);
       });
 
-      it('начинает обход с переданного узла (не с root дерева)', () => {
+      it('starts traversal from the given node (not the tree\'s root)', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'black');
         root.right = new RBTreeNode(20, 'black');
@@ -2427,8 +2424,8 @@ describe('RedBlackTree', () => {
       });
     });
 
-    describe('пункт 9.3: RBTree.bfs — через mock', () => {
-      it('null → true, колбэк не вызывается ни разу', () => {
+    describe('RBTree.bfs — via mock', () => {
+      it('null → true, callback is never invoked', () => {
         const cb = mock((_node: RBTreeNode<number>) => true);
         const result = RBTree.bfs(null, cb);
 
@@ -2437,7 +2434,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls).toEqual([]);
       });
 
-      it('уровневый порядок слева направо: 6 вызовов, порядок [10, 5, 15, 2, 7, 20]', () => {
+      it('level order, left to right: 6 calls, order [10, 5, 15, 2, 7, 20]', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'black');
         root.right = new RBTreeNode(15, 'black');
@@ -2460,7 +2457,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[5]![0]).toBe(root.right!.right);
       });
 
-      it('false из колбэка на 15 → ровно 3 вызова [10, 5, 15], стоп; возвращает false', () => {
+      it('false from the callback at 15 → exactly 3 calls [10, 5, 15], stops; returns false', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'black');
         root.right = new RBTreeNode(15, 'black');
@@ -2478,7 +2475,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[2]![0]).toBe(root.right);
       });
 
-      it('явный queue: обход начинается с корня, а после его обработки продолжается с переданных узлов', () => {
+      it('explicit queue: traversal starts from the root, and after processing it continues from the passed nodes', () => {
         const extra = new RBTreeNode(99, 'red');
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'black');
@@ -2494,7 +2491,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[2]![0]).toBe(root.left);
       });
 
-      it('начинает обход с переданного узла (не с root дерева)', () => {
+      it('starts traversal from the given node (not the tree\'s root)', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'black');
         root.right = new RBTreeNode(15, 'black');
@@ -2508,8 +2505,8 @@ describe('RedBlackTree', () => {
       });
     });
 
-    describe('пункт 9.4: RBTree.preorder (regression guard внутреннего helper) — через mock', () => {
-      it('null → true, колбэк не вызывается ни разу', () => {
+    describe('RBTree.preorder (regression guard for internal helper) — via mock', () => {
+      it('null → true, callback is never invoked', () => {
         const cb = mock((_node: RBTreeNode<number>) => true);
         const result = RBTree.preorder(null, cb);
 
@@ -2518,7 +2515,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls).toEqual([]);
       });
 
-      it('одиночный узел → ровно один вызов с этим узлом', () => {
+      it('single node → exactly one call with this node', () => {
         const node = new RBTreeNode(10, 'black');
         const cb = mock((_node: RBTreeNode<number>) => true);
         const result = RBTree.preorder(node, cb);
@@ -2528,7 +2525,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[0]![0]).toBe(node);
       });
 
-      it('порядок N→L→R: 5 вызовов, порядок [10, 5, 2, 7, 15]', () => {
+      it('N→L→R order: 5 calls, order [10, 5, 2, 7, 15]', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'red');
         root.right = new RBTreeNode(15, 'red');
@@ -2549,7 +2546,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[4]![0]).toBe(root.right);
       });
 
-      it('false из колбэка на 5 → ровно 2 вызова [10, 5], стоп; возвращает false', () => {
+      it('false from the callback at 5 → exactly 2 calls [10, 5], stops; returns false', () => {
         const root = new RBTreeNode(10, 'black');
         root.left = new RBTreeNode(5, 'red');
         root.right = new RBTreeNode(15, 'red');
@@ -2566,7 +2563,7 @@ describe('RedBlackTree', () => {
         expect(cb.mock.calls[1]![0]).toBe(root.left);
       });
 
-      it('isValidRedBlackTree опирается на preorder: испорченное вручную дерево ловится', () => {
+      it('isValidRedBlackTree relies on preorder: a manually corrupted tree is caught', () => {
         const tree = new RBTree<number>();
         tree.root = new RBTreeNode(10, 'red');
         tree.root.left = new RBTreeNode(5, 'red');

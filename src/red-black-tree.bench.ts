@@ -6,22 +6,17 @@ import { RBTree } from './red-black-tree';
 import { filled, makeRng, shuffled } from './test-helpers';
 
 const SIZES = [1_000, 10_000, 100_000];
-const WARMUP = 3; // прогревочные прогоны (JIT), в результат не входят
-const RUNS = 7; // замеры; берём медиану
+const WARMUP = 3;
+const RUNS = 7;
 const TIMEOUT_MS = 60_000;
 
-// Рост времени на операцию при увеличении n в 10 раз:
-// O(log n) → примерно ×1.2–2.5, O(n) → ×10.
-// Границы выбраны так, чтобы шум не ронял тест, а скрытый линейный проход — ронял.
 const LOG_GROWTH_LIMIT = 4;
 const PER_ELEMENT_GROWTH_LIMIT = 2.5;
 
-// Baseline: по одному файлу на каждую машину (платформа, архитектура, процессор), лежит в git.
-// Сохранить: bun run bench:save (перезаписывает файл этой машины). Обычный запуск только сравнивает и печатает проценты.
 const SAVE_MODE = process.env.BENCH_SAVE === '1';
-const NOISE = 0.15; // отклонения в пределах ±15% считаем шумом
+const NOISE = 0.15;
 
-type Results = Record<string, Record<string, number>>; // кейс → { n → ns на операцию }
+type Results = Record<string, Record<string, number>>;
 interface Baseline {
   bun: string;
   cpu: string;
@@ -44,13 +39,11 @@ const percent = (now: number, before: number) => {
   const delta = now / before - 1;
   const rounded = Math.round(delta * 100);
   const text = `${rounded > 0 ? '+' : ''}${rounded}%`;
-  return Math.abs(delta) <= NOISE ? text : `${text}, ${delta > 0 ? 'медленнее' : 'быстрее'}`;
+  return Math.abs(delta) <= NOISE ? text : `${text}, ${delta > 0 ? 'slower' : 'faster'}`;
 };
 
 const numCmp = (a: number, b: number) => a - b;
 
-// Timed — то, что засекаем; возвращает число выполненных операций.
-// Setup — то, что НЕ засекаем: строит свежее состояние для каждого замера и возвращает Timed.
 type Timed = () => number;
 type Setup = () => Timed;
 
@@ -63,7 +56,7 @@ function nsPerOp(prepare: (n: number) => Setup, n: number): number {
 
   for (let i = 0; i < WARMUP + RUNS; i++) {
     const timed = setup();
-    gc(); // мусор прошлого прогона не должен попасть в замер
+    gc();
     const start = performance.now();
     const ops = timed();
     const ms = performance.now() - start;
@@ -73,7 +66,6 @@ function nsPerOp(prepare: (n: number) => Setup, n: number): number {
   return median(samples);
 }
 
-// Возвращает рост времени при последнем увеличении n в 10 раз; печатает замеры и сравнение с baseline.
 function growth(name: string, prepare: (n: number) => Setup): number {
   const times = SIZES.map((n) => nsPerOp(prepare, n));
   const ratio = times[times.length - 1]! / times[times.length - 2]!;
@@ -84,7 +76,7 @@ function growth(name: string, prepare: (n: number) => Setup): number {
     const prev = before?.[String(n)];
     return `n=${n}: ${times[i]!.toFixed(0)} ns${prev ? ` (${percent(times[i]!, prev)})` : ''}`;
   }).join(', ');
-  console.log(`${name} — ${row}; рост при n ×10: ×${ratio.toFixed(2)}`);
+  console.log(`${name} — ${row}; growth at n ×10: ×${ratio.toFixed(2)}`);
   return ratio;
 }
 
@@ -93,9 +85,9 @@ const shown = relative(process.cwd(), BASELINE_PATH);
 beforeAll(() => {
   if (SAVE_MODE) return;
   if (baseline === null) {
-    console.log(`baseline для этой машины не найден (${shown}). Создать: bun run bench:save`);
+    console.log(`baseline for this machine not found (${shown}). Create: bun run bench:save`);
   } else if (baseline.bun !== Bun.version) {
-    console.log(`Внимание: baseline снят на bun ${baseline.bun}, сейчас ${Bun.version}; сравнение может быть неточным (${shown})`);
+    console.log(`Warning: baseline captured on bun ${baseline.bun}, now ${Bun.version}; comparison may be inaccurate (${shown})`);
   } else {
     console.log(`baseline: ${shown}`);
   }
@@ -104,18 +96,17 @@ beforeAll(() => {
 afterAll(() => {
   if (!SAVE_MODE) return;
   const previous = readBaseline();
-  // Запуск части кейсов (-t) дополняет файл, а не затирает остальные; при смене версии bun старые данные не смешиваем.
   const keep = previous?.bun === Bun.version ? previous.results : {};
   const saved: Baseline = { bun: Bun.version, cpu, platform: os.platform(), arch: os.arch(), results: { ...keep, ...results } };
   mkdirSync(dirname(BASELINE_PATH), { recursive: true });
   writeFileSync(BASELINE_PATH, JSON.stringify(saved, null, 2) + '\n');
-  console.log(`baseline сохранён: ${shown}`);
+  console.log(`baseline saved: ${shown}`);
 });
 
-describe('RedBlackTree: рост времени при увеличении n (замер, не детерминирован)', () => {
-  describe('пункт 1.1: insert, случайный порядок', () => {
-    it('время на вставку растёт не быстрее O(log n)', () => {
-      const ratio = growth('insert, случайный порядок', (n) => {
+describe('RedBlackTree: time growth with increasing n (benchmark, not deterministic)', () => {
+  describe('insert: random order', () => {
+    it('per-insert time grows no faster than O(log n)', () => {
+      const ratio = growth('insert, random order', (n) => {
         const keys = shuffled(n);
         return () => () => {
           const tree = new RBTree<number>(numCmp);
@@ -128,9 +119,9 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.2: insert, ключи по возрастанию', () => {
-    it('время на вставку растёт не быстрее O(log n)', () => {
-      const ratio = growth('insert, по возрастанию', (n) => {
+  describe('insert: ascending keys', () => {
+    it('per-insert time grows no faster than O(log n)', () => {
+      const ratio = growth('insert, ascending', (n) => {
         const keys = Array.from({ length: n }, (_, i) => i);
         return () => () => {
           const tree = new RBTree<number>(numCmp);
@@ -143,9 +134,9 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.3: find, все ключи есть', () => {
-    it('время на поиск растёт не быстрее O(log n)', () => {
-      const ratio = growth('find, все ключи есть', (n) => {
+  describe('find: all keys present', () => {
+    it('per-search time grows no faster than O(log n)', () => {
+      const ratio = growth('find, all keys present', (n) => {
         const tree = filled(shuffled(n), numCmp);
         const probes = shuffled(n, 2);
         return () => () => {
@@ -158,11 +149,11 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.4: find, ключей нет', () => {
-    it('время на неудачный поиск растёт не быстрее O(log n)', () => {
-      const ratio = growth('find, ключей нет', (n) => {
+  describe('find: keys absent', () => {
+    it('per-failed-search time grows no faster than O(log n)', () => {
+      const ratio = growth('find, keys absent', (n) => {
         const tree = filled(shuffled(n), numCmp);
-        const probes = shuffled(n, 2).map((key) => key + n); // гарантированно отсутствуют
+        const probes = shuffled(n, 2).map((key) => key + n);
         return () => () => {
           for (const key of probes) tree.has(key);
           return n;
@@ -173,13 +164,13 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.5: delete, все ключи в случайном порядке', () => {
-    it('время на удаление растёт не быстрее O(log n)', () => {
-      const ratio = growth('delete, все ключи', (n) => {
+  describe('delete: all keys in random order', () => {
+    it('per-delete time grows no faster than O(log n)', () => {
+      const ratio = growth('delete, all keys', (n) => {
         const keys = shuffled(n);
         const order = shuffled(n, 3);
         return () => {
-          const tree = filled(keys, numCmp); // построение — в setup, вне замера
+          const tree = filled(keys, numCmp);
           return () => {
             for (const key of order) tree.delete(key);
             return n;
@@ -191,8 +182,8 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.6: смесь 50% insert / 50% delete', () => {
-    it('время на операцию растёт не быстрее O(log n)', () => {
+  describe('mixed: 50% insert / 50% delete', () => {
+    it('per-operation time grows no faster than O(log n)', () => {
       const ratio = growth('mixed, insert/delete', (n) => {
         const base = shuffled(n);
         const rnd = makeRng(4);
@@ -210,9 +201,9 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.7: обход for...of', () => {
-    it('время на элемент остаётся примерно константой', () => {
-      const ratio = growth('for...of, на элемент', (n) => {
+  describe('for...of', () => {
+    it('per-element time stays roughly constant', () => {
+      const ratio = growth('for...of, per element', (n) => {
         const tree = filled(shuffled(n), numCmp);
         return () => () => {
           let count = 0;
@@ -225,9 +216,9 @@ describe('RedBlackTree: рост времени при увеличении n (�
     }, TIMEOUT_MS);
   });
 
-  describe('пункт 1.8: bfs', () => {
-    it('время на элемент остаётся примерно константой', () => {
-      const ratio = growth('bfs, на элемент', (n) => {
+  describe('bfs', () => {
+    it('per-element time stays roughly constant', () => {
+      const ratio = growth('bfs, per element', (n) => {
         const tree = filled(shuffled(n), numCmp);
         return () => () => {
           let count = 0;
